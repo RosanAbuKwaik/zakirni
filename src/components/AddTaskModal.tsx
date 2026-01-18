@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Flame, Star, Clock, Plus } from "lucide-react";
 import { TaskPriority } from "@/types/task";
 import { cn } from "@/lib/utils";
+import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { VoiceInputButton } from "./VoiceInputButton";
 
 interface AddTaskModalProps {
   isOpen: boolean;
@@ -25,6 +27,34 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("important");
   const [dueTime, setDueTime] = useState("");
+  const [activeField, setActiveField] = useState<"title" | "description">("title");
+
+  const {
+    isListening,
+    transcript,
+    startListening,
+    stopListening,
+    resetTranscript,
+    isSupported,
+  } = useSpeechRecognition();
+
+  // Update the active field with transcript
+  useEffect(() => {
+    if (transcript) {
+      if (activeField === "title") {
+        setTitle(transcript);
+      } else {
+        setDescription(transcript);
+      }
+    }
+  }, [transcript, activeField]);
+
+  // Reset transcript when stopping
+  useEffect(() => {
+    if (!isListening && transcript) {
+      resetTranscript();
+    }
+  }, [isListening, transcript, resetTranscript]);
 
   if (!isOpen) return null;
 
@@ -70,26 +100,57 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
           {/* Title */}
           <div>
             <label className="block text-sm font-medium mb-2">عنوان المهمة</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="مثال: إنهاء تقرير العمل"
-              className="w-full px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-              autoFocus
-            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                onFocus={() => setActiveField("title")}
+                placeholder="مثال: إنهاء تقرير العمل"
+                className={cn(
+                  "flex-1 px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all",
+                  isListening && activeField === "title" && "border-urgent ring-2 ring-urgent/20"
+                )}
+                autoFocus
+              />
+              <VoiceInputButton
+                isListening={isListening && activeField === "title"}
+                isSupported={isSupported}
+                onStart={() => {
+                  setActiveField("title");
+                  startListening();
+                }}
+                onStop={stopListening}
+              />
+            </div>
           </div>
 
           {/* Description */}
           <div>
             <label className="block text-sm font-medium mb-2">الوصف (اختياري)</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="تفاصيل إضافية..."
-              rows={2}
-              className="w-full px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none"
-            />
+            <div className="flex gap-2">
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                onFocus={() => setActiveField("description")}
+                placeholder="تفاصيل إضافية..."
+                rows={2}
+                className={cn(
+                  "flex-1 px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none",
+                  isListening && activeField === "description" && "border-urgent ring-2 ring-urgent/20"
+                )}
+              />
+              <VoiceInputButton
+                isListening={isListening && activeField === "description"}
+                isSupported={isSupported}
+                onStart={() => {
+                  setActiveField("description");
+                  startListening();
+                }}
+                onStop={stopListening}
+                className="self-start"
+              />
+            </div>
           </div>
 
           {/* Priority */}
