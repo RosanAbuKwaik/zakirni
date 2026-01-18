@@ -7,6 +7,7 @@ import { AddTaskModal } from "@/components/AddTaskModal";
 import { EmptyState } from "@/components/EmptyState";
 import { FloatingButton } from "@/components/FloatingButton";
 import { Flame, Star, Clock } from "lucide-react";
+import { useTaskReminders } from "@/hooks/use-task-reminders";
 
 const priorityOrder: Record<TaskPriority, number> = {
   urgent: 0,
@@ -60,6 +61,12 @@ export default function Index() {
     completedToday: 2,
     streak: 5,
     level: 3,
+  });
+
+  // Enable smart notifications
+  const { permission, requestPermission, isSupported } = useTaskReminders({
+    tasks,
+    doNotDisturb,
   });
 
   // Sort tasks by priority
@@ -119,7 +126,10 @@ export default function Index() {
     <div className="min-h-screen pb-24">
       <Header 
         doNotDisturb={doNotDisturb} 
-        onToggleDND={() => setDoNotDisturb(!doNotDisturb)} 
+        onToggleDND={() => setDoNotDisturb(!doNotDisturb)}
+        notificationPermission={permission}
+        onRequestNotificationPermission={requestPermission}
+        isNotificationSupported={isSupported}
       />
 
       <main className="container mx-auto px-4 py-6">

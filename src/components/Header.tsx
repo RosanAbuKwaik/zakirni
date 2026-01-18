@@ -1,12 +1,34 @@
-import { Brain, Bell, Moon } from "lucide-react";
+import { Brain, Bell, Moon, BellOff, BellRing } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   doNotDisturb: boolean;
   onToggleDND: () => void;
+  notificationPermission: NotificationPermission | "unsupported";
+  onRequestNotificationPermission: () => Promise<boolean>;
+  isNotificationSupported: boolean;
 }
 
-export function Header({ doNotDisturb, onToggleDND }: HeaderProps) {
+export function Header({ 
+  doNotDisturb, 
+  onToggleDND,
+  notificationPermission,
+  onRequestNotificationPermission,
+  isNotificationSupported,
+}: HeaderProps) {
+  const getNotificationIcon = () => {
+    if (!isNotificationSupported) return <BellOff className="w-5 h-5" />;
+    if (notificationPermission === "granted") return <BellRing className="w-5 h-5" />;
+    return <Bell className="w-5 h-5" />;
+  };
+
+  const getNotificationStatus = () => {
+    if (!isNotificationSupported) return "الإشعارات غير مدعومة";
+    if (notificationPermission === "granted") return "الإشعارات مفعّلة";
+    if (notificationPermission === "denied") return "الإشعارات مرفوضة";
+    return "تفعيل الإشعارات";
+  };
+
   return (
     <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/50 border-b border-border">
       <div className="container mx-auto px-4 py-4">
@@ -39,9 +61,27 @@ export function Header({ doNotDisturb, onToggleDND }: HeaderProps) {
             </button>
 
             {/* Notifications */}
-            <button className="relative p-3 rounded-xl bg-muted hover:bg-muted/80 transition-all">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-urgent rounded-full" />
+            <button 
+              onClick={() => {
+                if (notificationPermission !== "granted" && isNotificationSupported) {
+                  onRequestNotificationPermission();
+                }
+              }}
+              className={cn(
+                "relative p-3 rounded-xl transition-all",
+                notificationPermission === "granted"
+                  ? "bg-success/20 text-success"
+                  : notificationPermission === "denied"
+                  ? "bg-urgent/20 text-urgent cursor-not-allowed"
+                  : "bg-muted hover:bg-muted/80 text-muted-foreground"
+              )}
+              title={getNotificationStatus()}
+              disabled={notificationPermission === "denied" || !isNotificationSupported}
+            >
+              {getNotificationIcon()}
+              {notificationPermission === "granted" && (
+                <span className="absolute top-2 right-2 w-2 h-2 bg-success rounded-full animate-pulse" />
+              )}
             </button>
           </div>
         </div>
