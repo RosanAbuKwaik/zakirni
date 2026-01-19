@@ -4,10 +4,12 @@ import { Header } from "@/components/Header";
 import { StatsCard } from "@/components/StatsCard";
 import { TaskCard } from "@/components/TaskCard";
 import { AddTaskModal } from "@/components/AddTaskModal";
+import { DailySummaryModal } from "@/components/DailySummaryModal";
 import { EmptyState } from "@/components/EmptyState";
 import { FloatingButton } from "@/components/FloatingButton";
-import { Flame, Star, Clock } from "lucide-react";
+import { Flame, Star, Clock, BarChart3 } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
+import { Button } from "@/components/ui/button";
 
 const priorityOrder: Record<TaskPriority, number> = {
   urgent: 0,
@@ -55,6 +57,7 @@ const initialTasks: Task[] = [
 export default function Index() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
   const [stats, setStats] = useState<UserStats>({
     totalPoints: 125,
@@ -140,7 +143,18 @@ export default function Index() {
             
             {/* Quick Stats */}
             <div className="mt-4 gradient-card rounded-2xl border border-border p-4 shadow-card">
-              <h3 className="font-bold mb-3">ملخص المهام</h3>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-bold">ملخص المهام</h3>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => setIsSummaryOpen(true)}
+                  className="text-primary hover:text-primary/80"
+                >
+                  <BarChart3 className="w-4 h-4 ml-1" />
+                  التفاصيل
+                </Button>
+              </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2">
@@ -267,6 +281,13 @@ export default function Index() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAdd={handleAddTask}
+      />
+      
+      <DailySummaryModal
+        isOpen={isSummaryOpen}
+        onClose={() => setIsSummaryOpen(false)}
+        tasks={tasks}
+        stats={stats}
       />
     </div>
   );
