@@ -1,5 +1,7 @@
-import { Brain, Bell, Moon, BellOff, BellRing } from "lucide-react";
+import { Brain, Bell, Moon, BellOff, BellRing, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 
 interface HeaderProps {
   doNotDisturb: boolean;
@@ -7,6 +9,7 @@ interface HeaderProps {
   notificationPermission: NotificationPermission | "unsupported";
   onRequestNotificationPermission: () => Promise<boolean>;
   isNotificationSupported: boolean;
+  userName?: string | null;
 }
 
 export function Header({ 
@@ -15,7 +18,10 @@ export function Header({
   notificationPermission,
   onRequestNotificationPermission,
   isNotificationSupported,
+  userName,
 }: HeaderProps) {
+  const { signOut } = useAuth();
+
   const getNotificationIcon = () => {
     if (!isNotificationSupported) return <BellOff className="w-5 h-5" />;
     if (notificationPermission === "granted") return <BellRing className="w-5 h-5" />;
@@ -40,7 +46,9 @@ export function Header({
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gradient-gold">ذكّرني</h1>
-              <p className="text-xs text-muted-foreground">مساعدك الشخصي الذكي</p>
+              <p className="text-xs text-muted-foreground">
+                {userName ? `مرحباً، ${userName}` : "مساعدك الشخصي الذكي"}
+              </p>
             </div>
           </div>
 
@@ -83,6 +91,17 @@ export function Header({
                 <span className="absolute top-2 right-2 w-2 h-2 bg-success rounded-full animate-pulse" />
               )}
             </button>
+
+            {/* Logout */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={signOut}
+              className="p-3 rounded-xl"
+              title="تسجيل الخروج"
+            >
+              <LogOut className="w-5 h-5" />
+            </Button>
           </div>
         </div>
       </div>

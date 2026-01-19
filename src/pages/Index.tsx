@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Task, TaskPriority, UserStats } from "@/types/task";
+import { useState, useMemo, useEffect } from "react";
+import { TaskPriority } from "@/types/task";
 import { Header } from "@/components/Header";
 import { StatsCard } from "@/components/StatsCard";
 import { TaskCard } from "@/components/TaskCard";
@@ -7,9 +7,11 @@ import { AddTaskModal } from "@/components/AddTaskModal";
 import { DailySummaryModal } from "@/components/DailySummaryModal";
 import { EmptyState } from "@/components/EmptyState";
 import { FloatingButton } from "@/components/FloatingButton";
-import { Flame, Star, Clock, BarChart3 } from "lucide-react";
+import { Flame, Star, Clock, BarChart3, Loader2 } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { Button } from "@/components/ui/button";
+import { useTasks } from "@/hooks/use-tasks";
+import { useProfile } from "@/hooks/use-profile";
 
 const priorityOrder: Record<TaskPriority, number> = {
   urgent: 0,
@@ -17,54 +19,26 @@ const priorityOrder: Record<TaskPriority, number> = {
   later: 2,
 };
 
-const priorityPoints: Record<TaskPriority, number> = {
-  urgent: 30,
-  important: 20,
-  later: 10,
-};
-
-const initialTasks: Task[] = [
-  {
-    id: "1",
-    title: "تسليم المشروع النهائي",
-    description: "مراجعة الكود وتجهيز العرض التقديمي",
-    priority: "urgent",
-    dueTime: "14:00",
-    completed: false,
-    createdAt: new Date(),
-    points: 30,
-  },
-  {
-    id: "2",
-    title: "اجتماع فريق العمل",
-    description: "مناقشة خطة الأسبوع القادم",
-    priority: "important",
-    dueTime: "16:30",
-    completed: false,
-    createdAt: new Date(),
-    points: 20,
-  },
-  {
-    id: "3",
-    title: "قراءة كتاب جديد",
-    priority: "later",
-    completed: false,
-    createdAt: new Date(),
-    points: 10,
-  },
-];
-
 export default function Index() {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const { tasks, loading: tasksLoading, addTask, completeTask, deleteTask } = useTasks();
+  const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
-  const [stats, setStats] = useState<UserStats>({
-    totalPoints: 125,
-    completedToday: 2,
-    streak: 5,
-    level: 3,
-  });
+
+  // Refetch profile when task is completed
+  useEffect(() => {
+    if (!tasksLoading) {
+      refetchProfile();
+    }
+  }, [tasks, tasksLoading, refetchProfile]);
+
+  const stats = profile?.stats || {
+    totalPoints: 0,
+    completedToday: 0,
+    streak: 0,
+    level: 1,
+  };
 
   // Enable smart notifications
   const { permission, requestPermission, isSupported } = useTaskReminders({
@@ -83,40 +57,22 @@ export default function Index() {
     return tasks.filter(t => t.completed);
   }, [tasks]);
 
-  const handleAddTask = (taskData: {
+  const handleAddTask = async (taskData: {
     title: string;
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
   }) => {
-    const newTask: Task = {
-      id: Date.now().toString(),
-      ...taskData,
-      completed: false,
-      createdAt: new Date(),
-      points: priorityPoints[taskData.priority],
-    };
-    setTasks(prev => [...prev, newTask]);
+    await addTask(taskData);
   };
 
-  const handleCompleteTask = (id: string) => {
-    setTasks(prev => prev.map(task => {
-      if (task.id === id && !task.completed) {
-        // Award points
-        setStats(s => ({
-          ...s,
-          totalPoints: s.totalPoints + task.points,
-          completedToday: s.completedToday + 1,
-          level: Math.floor((s.totalPoints + task.points) / 100) + 1,
-        }));
-        return { ...task, completed: true };
-      }
-      return task;
-    }));
+  const handleCompleteTask = async (id: string) => {
+    await completeTask(id);
+    await refetchProfile();
   };
 
-  const handleDeleteTask = (id: string) => {
-    setTasks(prev => prev.filter(task => task.id !== id));
+  const handleDeleteTask = async (id: string) => {
+    await deleteTask(id);
   };
 
   const tasksByPriority = {
@@ -124,6 +80,17 @@ export default function Index() {
     important: sortedTasks.filter(t => t.priority === "important"),
     later: sortedTasks.filter(t => t.priority === "later"),
   };
+
+  if (tasksLoading || profileLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 animate-spin mx-auto text-primary" />
+          <p className="mt-4 text-muted-foreground">جاري التحميل...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pb-24">
@@ -133,6 +100,7 @@ export default function Index() {
         notificationPermission={permission}
         onRequestNotificationPermission={requestPermission}
         isNotificationSupported={isSupported}
+        userName={profile?.displayName}
       />
 
       <main className="container mx-auto px-4 py-6">
@@ -183,7 +151,7 @@ export default function Index() {
 
           {/* Tasks Area */}
           <div className="lg:col-span-2 space-y-6">
-            {sortedTasks.length === 0 ? (
+            {sortedTasks.length === 0 && completedTasks.length === 0 ? (
               <EmptyState onAddTask={() => setIsModalOpen(true)} />
             ) : (
               <>

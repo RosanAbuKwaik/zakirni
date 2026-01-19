@@ -1,0 +1,210 @@
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Task, TaskPriority } from "@/types/task";
+import { toast } from "sonner";
+
+const priorityPoints: Record<TaskPriority, number> = {
+  urgent: 30,
+  important: 20,
+  later: 10,
+};
+
+export function useTasks() {
+  const { user } = useAuth();
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchTasks = useCallback(async () => {
+    if (!user) {
+      setTasks([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("tasks")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      const formattedTasks: Task[] = (data || []).map((t) => ({
+        id: t.id,
+        title: t.title,
+        description: t.description || undefined,
+        priority: t.priority as TaskPriority,
+        dueDate: t.due_date ? new Date(t.due_date) : undefined,
+        dueTime: t.due_time || undefined,
+        completed: t.completed,
+        createdAt: new Date(t.created_at),
+        points: t.points,
+      }));
+
+      setTasks(formattedTasks);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+      toast.error("خطأ في تحميل المهام");
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  const addTask = async (taskData: {
+    title: string;
+    description?: string;
+    priority: TaskPriority;
+    dueTime?: string;
+  }) => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("tasks")
+        .insert({
+          user_id: user.id,
+          title: taskData.title,
+          description: taskData.description,
+          priority: taskData.priority,
+          due_time: taskData.dueTime,
+          points: priorityPoints[taskData.priority],
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      const newTask: Task = {
+        id: data.id,
+        title: data.title,
+        description: data.description || undefined,
+        priority: data.priority as TaskPriority,
+        dueTime: data.due_time || undefined,
+        completed: data.completed,
+        createdAt: new Date(data.created_at),
+        points: data.points,
+      };
+
+      setTasks((prev) => [newTask, ...prev]);
+      toast.success("تمت إضافة المهمة بنجاح!");
+    } catch (error) {
+      console.error("Error adding task:", error);
+      toast.error("خطأ في إضافة المهمة");
+    }
+  };
+
+  const completeTask = async (id: string) => {
+    if (!user) return;
+
+    const task = tasks.find((t) => t.id === id);
+    if (!task || task.completed) return;
+
+    try {
+      const { error } = await supabase
+        .from("tasks")
+        .update({ completed: true })
+        .eq("id", id)
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+
+      setTasks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, completed: true } : t))
+      );
+
+      // Update profile stats
+      await updateProfileStats(task.points);
+      
+      toast.success(`+${task.points} نقطة! 🎉`);
+    } catch (error) {
+      console.error("Error completing task:", error);
+      toast.error("خطأ في إتمام المهمة");
+    }
+  };
+
+  const deleteTask = async (id: string) => {
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from("tasks")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+
+      setTasks((prev) => prev.filter((t) => t.id !== id));
+      toast.success("تم حذف المهمة");
+    } catch (error) {
+      console.error("Error deleting task:", error);
+      toast.error("خطأ في حذف المهمة");
+    }
+  };
+
+  const updateProfileStats = async (pointsEarned: number) => {
+    if (!user) return;
+
+    try {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (!profile) return;
+
+      const today = new Date().toISOString().split("T")[0];
+      const lastActivity = profile.last_activity_date;
+      
+      let newStreak = profile.streak;
+      let completedToday = profile.completed_today;
+
+      if (lastActivity === today) {
+        completedToday += 1;
+      } else {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toISOString().split("T")[0];
+        
+        if (lastActivity === yesterdayStr) {
+          newStreak += 1;
+        } else {
+          newStreak = 1;
+        }
+        completedToday = 1;
+      }
+
+      const newTotalPoints = profile.total_points + pointsEarned;
+      const newLevel = Math.floor(newTotalPoints / 100) + 1;
+
+      await supabase
+        .from("profiles")
+        .update({
+          total_points: newTotalPoints,
+          completed_today: completedToday,
+          streak: newStreak,
+          level: newLevel,
+          last_activity_date: today,
+        })
+        .eq("user_id", user.id);
+    } catch (error) {
+      console.error("Error updating profile stats:", error);
+    }
+  };
+
+  return {
+    tasks,
+    loading,
+    addTask,
+    completeTask,
+    deleteTask,
+    refetch: fetchTasks,
+  };
+}
