@@ -32,13 +32,14 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const {
     isListening,
     transcript,
+    interimTranscript,
     startListening,
     stopListening,
     resetTranscript,
     isSupported,
   } = useSpeechRecognition();
 
-  // Update the active field with transcript
+  // Update the active field with final transcript
   useEffect(() => {
     if (transcript) {
       if (activeField === "title") {
@@ -49,12 +50,21 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     }
   }, [transcript, activeField]);
 
-  // Reset transcript when stopping
+  // Show interim results in real-time (visual feedback only)
+  const displayTitle = activeField === "title" && isListening && interimTranscript 
+    ? (transcript ? transcript + " " + interimTranscript : interimTranscript)
+    : title;
+    
+  const displayDescription = activeField === "description" && isListening && interimTranscript
+    ? (transcript ? transcript + " " + interimTranscript : interimTranscript)
+    : description;
+
+  // Reset when modal closes
   useEffect(() => {
-    if (!isListening && transcript) {
+    if (!isOpen) {
       resetTranscript();
     }
-  }, [isListening, transcript, resetTranscript]);
+  }, [isOpen, resetTranscript]);
 
   if (!isOpen) return null;
 
@@ -74,6 +84,12 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     setPriority("important");
     setDueTime("");
     onClose();
+  };
+
+  const handleVoiceStart = (field: "title" | "description") => {
+    setActiveField(field);
+    resetTranscript();
+    startListening();
   };
 
   return (
@@ -103,7 +119,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             <div className="flex gap-2">
               <input
                 type="text"
-                value={title}
+                value={displayTitle}
                 onChange={(e) => setTitle(e.target.value)}
                 onFocus={() => setActiveField("title")}
                 placeholder="مثال: إنهاء تقرير العمل"
@@ -116,10 +132,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               <VoiceInputButton
                 isListening={isListening && activeField === "title"}
                 isSupported={isSupported}
-                onStart={() => {
-                  setActiveField("title");
-                  startListening();
-                }}
+                onStart={() => handleVoiceStart("title")}
                 onStop={stopListening}
               />
             </div>
@@ -130,7 +143,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             <label className="block text-sm font-medium mb-2">الوصف (اختياري)</label>
             <div className="flex gap-2">
               <textarea
-                value={description}
+                value={displayDescription}
                 onChange={(e) => setDescription(e.target.value)}
                 onFocus={() => setActiveField("description")}
                 placeholder="تفاصيل إضافية..."
@@ -143,10 +156,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               <VoiceInputButton
                 isListening={isListening && activeField === "description"}
                 isSupported={isSupported}
-                onStart={() => {
-                  setActiveField("description");
-                  startListening();
-                }}
+                onStart={() => handleVoiceStart("description")}
                 onStop={stopListening}
                 className="self-start"
               />
