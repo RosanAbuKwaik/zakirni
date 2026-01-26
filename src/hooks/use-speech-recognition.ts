@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 interface UseSpeechRecognitionReturn {
   isListening: boolean;
   transcript: string;
+  interimTranscript: string;
   startListening: () => void;
   stopListening: () => void;
   resetTranscript: () => void;
@@ -13,6 +14,7 @@ interface UseSpeechRecognitionReturn {
 export function useSpeechRecognition(): UseSpeechRecognitionReturn {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
+  const [interimTranscript, setInterimTranscript] = useState("");
   const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
@@ -26,29 +28,31 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     recognitionRef.current = new SpeechRecognition();
     
     const recognition = recognitionRef.current;
-    recognition.continuous = true;
+    recognition.continuous = false; // Single recognition session to avoid repetition
     recognition.interimResults = true;
-    recognition.lang = "ar-SA"; // Arabic language
+    recognition.lang = "ar-SA";
 
     recognition.onresult = (event) => {
-      let finalTranscript = "";
-      let interimTranscript = "";
+      let currentInterim = "";
+      let currentFinal = "";
 
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript;
+      // Process all results
+      for (let i = 0; i < event.results.length; i++) {
+        const result = event.results[i];
+        if (result.isFinal) {
+          currentFinal += result[0].transcript;
         } else {
-          interimTranscript += transcript;
+          currentInterim += result[0].transcript;
         }
       }
 
-      setTranscript((prev) => {
-        if (finalTranscript) {
-          return prev + finalTranscript;
-        }
-        return prev + interimTranscript;
-      });
+      // Update transcripts - don't accumulate, just replace
+      if (currentFinal) {
+        setTranscript(prev => prev ? prev + " " + currentFinal.trim() : currentFinal.trim());
+        setInterimTranscript("");
+      } else {
+        setInterimTranscript(currentInterim);
+      }
     };
 
     recognition.onerror = (event) => {
@@ -58,6 +62,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
 
     recognition.onend = () => {
       setIsListening(false);
+      setInterimTranscript("");
     };
 
     return () => {
@@ -70,6 +75,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     
     setError(null);
     setTranscript("");
+    setInterimTranscript("");
     try {
       recognitionRef.current.start();
       setIsListening(true);
@@ -83,15 +89,18 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     
     recognitionRef.current.stop();
     setIsListening(false);
+    setInterimTranscript("");
   }, []);
 
   const resetTranscript = useCallback(() => {
     setTranscript("");
+    setInterimTranscript("");
   }, []);
 
   return {
     isListening,
     transcript,
+    interimTranscript,
     startListening,
     stopListening,
     resetTranscript,
