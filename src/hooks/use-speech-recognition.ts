@@ -1,5 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
+export type SupportedLanguage = "ar-SA" | "en-US" | "fr-FR" | "es-ES" | "de-DE";
+
+interface UseSpeechRecognitionOptions {
+  language?: SupportedLanguage;
+}
+
 interface UseSpeechRecognitionReturn {
   isListening: boolean;
   transcript: string;
@@ -9,34 +15,49 @@ interface UseSpeechRecognitionReturn {
   resetTranscript: () => void;
   isSupported: boolean;
   error: string | null;
+  language: SupportedLanguage;
+  setLanguage: (lang: SupportedLanguage) => void;
 }
 
-export function useSpeechRecognition(): UseSpeechRecognitionReturn {
+const ERROR_MESSAGES: Record<string, string> = {
+  "not-allowed": "يرجى السماح بالوصول للميكروفون",
+  "no-speech": "لم يتم اكتشاف صوت، حاول مرة أخرى",
+  "audio-capture": "لا يوجد ميكروفون متاح",
+  "network": "خطأ في الاتصال بالشبكة",
+  "aborted": "تم إلغاء التسجيل",
+  "service-not-allowed": "خدمة التعرف الصوتي غير متاحة",
+  default: "حدث خطأ في التعرف الصوتي",
+};
+
+export function useSpeechRecognition(
+  options: UseSpeechRecognitionOptions = {}
+): UseSpeechRecognitionReturn {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [interimTranscript, setInterimTranscript] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [language, setLanguage] = useState<SupportedLanguage>(options.language || "ar-SA");
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   const isSupported = typeof window !== "undefined" && 
     ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
-  useEffect(() => {
+  const initRecognition = useCallback(() => {
     if (!isSupported) return;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     recognitionRef.current = new SpeechRecognition();
     
     const recognition = recognitionRef.current;
-    recognition.continuous = false; // Single recognition session to avoid repetition
+    recognition.continuous = false;
     recognition.interimResults = true;
-    recognition.lang = "ar-SA";
+    recognition.lang = language;
+    recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
       let currentInterim = "";
       let currentFinal = "";
 
-      // Process all results
       for (let i = 0; i < event.results.length; i++) {
         const result = event.results[i];
         if (result.isFinal) {
@@ -46,7 +67,6 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
         }
       }
 
-      // Update transcripts - don't accumulate, just replace
       if (currentFinal) {
         setTranscript(prev => prev ? prev + " " + currentFinal.trim() : currentFinal.trim());
         setInterimTranscript("");
@@ -56,7 +76,8 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     };
 
     recognition.onerror = (event) => {
-      setError(event.error);
+      const errorMessage = ERROR_MESSAGES[event.error] || ERROR_MESSAGES.default;
+      setError(errorMessage);
       setIsListening(false);
     };
 
@@ -64,11 +85,14 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
       setIsListening(false);
       setInterimTranscript("");
     };
+  }, [isSupported, language]);
 
+  useEffect(() => {
+    initRecognition();
     return () => {
-      recognition.stop();
+      recognitionRef.current?.stop();
     };
-  }, [isSupported]);
+  }, [initRecognition]);
 
   const startListening = useCallback(() => {
     if (!recognitionRef.current || !isSupported) return;
@@ -80,7 +104,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
       recognitionRef.current.start();
       setIsListening(true);
     } catch (err) {
-      console.error("Speech recognition error:", err);
+      setError(ERROR_MESSAGES.default);
     }
   }, [isSupported]);
 
@@ -95,6 +119,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
   const resetTranscript = useCallback(() => {
     setTranscript("");
     setInterimTranscript("");
+    setError(null);
   }, []);
 
   return {
@@ -106,5 +131,7 @@ export function useSpeechRecognition(): UseSpeechRecognitionReturn {
     resetTranscript,
     isSupported,
     error,
+    language,
+    setLanguage,
   };
 }
