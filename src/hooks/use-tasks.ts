@@ -99,6 +99,50 @@ export function useTasks() {
     }
   };
 
+  const addMultipleTasks = async (tasksData: Array<{
+    title: string;
+    description?: string;
+    priority: TaskPriority;
+    dueTime?: string;
+  }>) => {
+    if (!user || tasksData.length === 0) return;
+
+    try {
+      const tasksToInsert = tasksData.map(task => ({
+        user_id: user.id,
+        title: task.title,
+        description: task.description,
+        priority: task.priority,
+        due_time: task.dueTime,
+        points: priorityPoints[task.priority],
+      }));
+
+      const { data, error } = await supabase
+        .from("tasks")
+        .insert(tasksToInsert)
+        .select();
+
+      if (error) throw error;
+
+      const newTasks: Task[] = (data || []).map((t) => ({
+        id: t.id,
+        title: t.title,
+        description: t.description || undefined,
+        priority: t.priority as TaskPriority,
+        dueTime: t.due_time || undefined,
+        completed: t.completed,
+        createdAt: new Date(t.created_at),
+        points: t.points,
+      }));
+
+      setTasks((prev) => [...newTasks, ...prev]);
+    } catch (error) {
+      console.error("Error adding multiple tasks:", error);
+      toast.error("خطأ في إضافة المهام");
+      throw error;
+    }
+  };
+
   const completeTask = async (id: string) => {
     if (!user) return;
 
@@ -203,6 +247,7 @@ export function useTasks() {
     tasks,
     loading,
     addTask,
+    addMultipleTasks,
     completeTask,
     deleteTask,
     refetch: fetchTasks,

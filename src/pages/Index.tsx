@@ -6,8 +6,10 @@ import { TaskCard } from "@/components/TaskCard";
 import { AddTaskModal } from "@/components/AddTaskModal";
 import { DailySummaryModal } from "@/components/DailySummaryModal";
 import { EmptyState } from "@/components/EmptyState";
-import { FloatingButton } from "@/components/FloatingButton";
-import { Flame, Star, Clock, BarChart3, Loader2 } from "lucide-react";
+import { QuickAddBar } from "@/components/QuickAddBar";
+import { FloatingVoiceButton } from "@/components/FloatingVoiceButton";
+import { BulkAddModal } from "@/components/BulkAddModal";
+import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
@@ -20,10 +22,11 @@ const priorityOrder: Record<TaskPriority, number> = {
 };
 
 export default function Index() {
-  const { tasks, loading: tasksLoading, addTask, completeTask, deleteTask } = useTasks();
+  const { tasks, loading: tasksLoading, addTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
 
   // Refetch profile when task is completed
@@ -104,6 +107,22 @@ export default function Index() {
       />
 
       <main className="container mx-auto px-4 py-6">
+        {/* Quick Add Bar */}
+        <div className="mb-6">
+          <QuickAddBar onAdd={handleAddTask} />
+          <div className="flex justify-center mt-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsBulkAddOpen(true)}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <ListPlus className="w-4 h-4 ml-1" />
+              إضافة مهام متعددة
+            </Button>
+          </div>
+        </div>
+
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Stats Sidebar */}
           <div className="lg:col-span-1">
@@ -243,12 +262,18 @@ export default function Index() {
         </div>
       </main>
 
-      <FloatingButton onClick={() => setIsModalOpen(true)} />
+      <FloatingVoiceButton onAdd={handleAddTask} />
       
       <AddTaskModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAdd={handleAddTask}
+      />
+      
+      <BulkAddModal
+        isOpen={isBulkAddOpen}
+        onClose={() => setIsBulkAddOpen(false)}
+        onAddMultiple={addMultipleTasks}
       />
       
       <DailySummaryModal
