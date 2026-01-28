@@ -1,9 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
-import { TaskPriority } from "@/types/task";
+import { Task, TaskPriority } from "@/types/task";
 import { Header } from "@/components/Header";
 import { StatsCard } from "@/components/StatsCard";
 import { TaskCard } from "@/components/TaskCard";
 import { AddTaskModal } from "@/components/AddTaskModal";
+import { EditTaskModal } from "@/components/EditTaskModal";
 import { DailySummaryModal } from "@/components/DailySummaryModal";
 import { EmptyState } from "@/components/EmptyState";
 import { QuickAddBar } from "@/components/QuickAddBar";
@@ -22,11 +23,12 @@ const priorityOrder: Record<TaskPriority, number> = {
 };
 
 export default function Index() {
-  const { tasks, loading: tasksLoading, addTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
+  const { tasks, loading: tasksLoading, addTask, updateTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
 
   // Refetch profile when task is completed
@@ -188,6 +190,7 @@ export default function Index() {
                           task={task}
                           onComplete={handleCompleteTask}
                           onDelete={handleDeleteTask}
+                          onEdit={setEditingTask}
                           index={i}
                         />
                       ))}
@@ -209,6 +212,7 @@ export default function Index() {
                           task={task}
                           onComplete={handleCompleteTask}
                           onDelete={handleDeleteTask}
+                          onEdit={setEditingTask}
                           index={i}
                         />
                       ))}
@@ -230,6 +234,7 @@ export default function Index() {
                           task={task}
                           onComplete={handleCompleteTask}
                           onDelete={handleDeleteTask}
+                          onEdit={setEditingTask}
                           index={i}
                         />
                       ))}
@@ -250,6 +255,7 @@ export default function Index() {
                           task={task}
                           onComplete={handleCompleteTask}
                           onDelete={handleDeleteTask}
+                          onEdit={setEditingTask}
                           index={i}
                         />
                       ))}
@@ -268,6 +274,13 @@ export default function Index() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAdd={handleAddTask}
+      />
+      
+      <EditTaskModal
+        isOpen={!!editingTask}
+        task={editingTask}
+        onClose={() => setEditingTask(null)}
+        onSave={updateTask}
       />
       
       <BulkAddModal

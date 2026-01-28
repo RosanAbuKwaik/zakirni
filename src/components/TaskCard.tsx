@@ -1,4 +1,4 @@
-import { Check, Clock, Flame, Star, Trash2 } from "lucide-react";
+import { Check, Clock, Flame, Star, Trash2, Pencil } from "lucide-react";
 import { Task, TaskPriority } from "@/types/task";
 import { cn } from "@/lib/utils";
 
@@ -6,6 +6,7 @@ interface TaskCardProps {
   task: Task;
   onComplete: (id: string) => void;
   onDelete: (id: string) => void;
+  onEdit: (task: Task) => void;
   index: number;
 }
 
@@ -35,7 +36,7 @@ const priorityConfig: Record<TaskPriority, {
   },
 };
 
-export function TaskCard({ task, onComplete, onDelete, index }: TaskCardProps) {
+export function TaskCard({ task, onComplete, onDelete, onEdit, index }: TaskCardProps) {
   const config = priorityConfig[task.priority];
   
   return (
@@ -109,13 +110,25 @@ export function TaskCard({ task, onComplete, onDelete, index }: TaskCardProps) {
           )}
         </div>
 
-        {/* Delete Button */}
-        <button
-          onClick={() => onDelete(task.id)}
-          className="opacity-0 group-hover:opacity-100 transition-opacity p-2 rounded-lg hover:bg-destructive/10 text-destructive"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
+        {/* Action Buttons */}
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          {!task.completed && (
+            <button
+              onClick={() => onEdit(task)}
+              className="p-2 rounded-lg hover:bg-primary/10 text-primary"
+              title="تعديل"
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            onClick={() => onDelete(task.id)}
+            className="p-2 rounded-lg hover:bg-destructive/10 text-destructive"
+            title="حذف"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
