@@ -99,6 +99,54 @@ export function useTasks() {
     }
   };
 
+  const updateTask = async (taskId: string, updates: {
+    title: string;
+    description?: string;
+    priority: TaskPriority;
+    dueTime?: string;
+  }) => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("tasks")
+        .update({
+          title: updates.title,
+          description: updates.description,
+          priority: updates.priority,
+          due_time: updates.dueTime,
+          points: priorityPoints[updates.priority],
+        })
+        .eq("id", taskId)
+        .eq("user_id", user.id)
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      const updatedTask: Task = {
+        id: data.id,
+        title: data.title,
+        description: data.description || undefined,
+        priority: data.priority as TaskPriority,
+        dueDate: data.due_date ? new Date(data.due_date) : undefined,
+        dueTime: data.due_time || undefined,
+        completed: data.completed,
+        createdAt: new Date(data.created_at),
+        points: data.points,
+      };
+
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? updatedTask : t))
+      );
+      toast.success("تم تحديث المهمة بنجاح!");
+    } catch (error) {
+      console.error("Error updating task:", error);
+      toast.error("خطأ في تحديث المهمة");
+      throw error;
+    }
+  };
+
   const addMultipleTasks = async (tasksData: Array<{
     title: string;
     description?: string;
@@ -247,6 +295,7 @@ export function useTasks() {
     tasks,
     loading,
     addTask,
+    updateTask,
     addMultipleTasks,
     completeTask,
     deleteTask,

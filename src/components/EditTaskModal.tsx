@@ -1,0 +1,226 @@
+import { useState, useEffect } from "react";
+import { X, Flame, Star, Clock, Save } from "lucide-react";
+import { Task, TaskPriority } from "@/types/task";
+import { cn } from "@/lib/utils";
+import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { VoiceInputButton } from "./VoiceInputButton";
+
+interface EditTaskModalProps {
+  isOpen: boolean;
+  task: Task | null;
+  onClose: () => void;
+  onSave: (taskId: string, updates: {
+    title: string;
+    description?: string;
+    priority: TaskPriority;
+    dueTime?: string;
+  }) => Promise<void>;
+}
+
+const priorities: { value: TaskPriority; label: string; icon: React.ReactNode; color: string }[] = [
+  { value: "urgent", label: "عاجل", icon: <Flame className="w-5 h-5" />, color: "bg-urgent text-urgent-foreground" },
+  { value: "important", label: "مهم", icon: <Star className="w-5 h-5" />, color: "bg-important text-important-foreground" },
+  { value: "later", label: "لاحقاً", icon: <Clock className="w-5 h-5" />, color: "bg-later text-later-foreground" },
+];
+
+export function EditTaskModal({ isOpen, task, onClose, onSave }: EditTaskModalProps) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<TaskPriority>("important");
+  const [dueTime, setDueTime] = useState("");
+  const [activeField, setActiveField] = useState<"title" | "description">("title");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const {
+    isListening,
+    transcript,
+    interimTranscript,
+    startListening,
+    stopListening,
+    resetTranscript,
+    isSupported,
+  } = useSpeechRecognition();
+
+  // Initialize form with task data when modal opens
+  useEffect(() => {
+    if (task && isOpen) {
+      setTitle(task.title);
+      setDescription(task.description || "");
+      setPriority(task.priority);
+      setDueTime(task.dueTime || "");
+    }
+  }, [task, isOpen]);
+
+  // Update the active field with final transcript
+  useEffect(() => {
+    if (transcript) {
+      if (activeField === "title") {
+        setTitle(prev => prev + (prev ? " " : "") + transcript);
+      } else {
+        setDescription(prev => prev + (prev ? " " : "") + transcript);
+      }
+      resetTranscript();
+    }
+  }, [transcript, activeField, resetTranscript]);
+
+  // Show interim results in real-time
+  const displayTitle = activeField === "title" && isListening && interimTranscript 
+    ? title + (title ? " " : "") + interimTranscript
+    : title;
+    
+  const displayDescription = activeField === "description" && isListening && interimTranscript
+    ? description + (description ? " " : "") + interimTranscript
+    : description;
+
+  // Reset when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      resetTranscript();
+    }
+  }, [isOpen, resetTranscript]);
+
+  if (!isOpen || !task) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || isSaving) return;
+    
+    setIsSaving(true);
+    try {
+      await onSave(task.id, {
+        title: title.trim(),
+        description: description.trim() || undefined,
+        priority,
+        dueTime: dueTime || undefined,
+      });
+      onClose();
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleVoiceStart = (field: "title" | "description") => {
+    setActiveField(field);
+    resetTranscript();
+    startListening();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      
+      {/* Modal */}
+      <div className="relative w-full max-w-md gradient-card rounded-2xl border border-border p-6 shadow-card animate-scale-in">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 left-4 p-2 rounded-lg hover:bg-muted transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <h2 className="text-2xl font-bold mb-6 text-gradient-gold">تعديل المهمة</h2>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Title */}
+          <div>
+            <label className="block text-sm font-medium mb-2">عنوان المهمة</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={displayTitle}
+                onChange={(e) => setTitle(e.target.value)}
+                onFocus={() => setActiveField("title")}
+                placeholder="عنوان المهمة"
+                className={cn(
+                  "flex-1 px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all",
+                  isListening && activeField === "title" && "border-urgent ring-2 ring-urgent/20"
+                )}
+                autoFocus
+              />
+              <VoiceInputButton
+                isListening={isListening && activeField === "title"}
+                isSupported={isSupported}
+                onStart={() => handleVoiceStart("title")}
+                onStop={stopListening}
+              />
+            </div>
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-sm font-medium mb-2">الوصف (اختياري)</label>
+            <div className="flex gap-2">
+              <textarea
+                value={displayDescription}
+                onChange={(e) => setDescription(e.target.value)}
+                onFocus={() => setActiveField("description")}
+                placeholder="تفاصيل إضافية..."
+                rows={2}
+                className={cn(
+                  "flex-1 px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none",
+                  isListening && activeField === "description" && "border-urgent ring-2 ring-urgent/20"
+                )}
+              />
+              <VoiceInputButton
+                isListening={isListening && activeField === "description"}
+                isSupported={isSupported}
+                onStart={() => handleVoiceStart("description")}
+                onStop={stopListening}
+                className="self-start"
+              />
+            </div>
+          </div>
+
+          {/* Priority */}
+          <div>
+            <label className="block text-sm font-medium mb-3">الأولوية</label>
+            <div className="flex gap-2">
+              {priorities.map((p) => (
+                <button
+                  key={p.value}
+                  type="button"
+                  onClick={() => setPriority(p.value)}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-medium transition-all",
+                    priority === p.value
+                      ? p.color
+                      : "bg-muted hover:bg-muted/80 text-muted-foreground"
+                  )}
+                >
+                  {p.icon}
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Time */}
+          <div>
+            <label className="block text-sm font-medium mb-2">الوقت (اختياري)</label>
+            <input
+              type="time"
+              value={dueTime}
+              onChange={(e) => setDueTime(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+            />
+          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={!title.trim() || isSaving}
+            className="w-full py-4 rounded-xl gradient-gold text-primary-foreground font-bold text-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-gold"
+          >
+            <Save className="w-5 h-5" />
+            {isSaving ? "جاري الحفظ..." : "حفظ التعديلات"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
