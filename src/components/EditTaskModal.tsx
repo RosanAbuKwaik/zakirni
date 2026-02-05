@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { X, Flame, Star, Clock, Save } from "lucide-react";
-import { Task, TaskPriority } from "@/types/task";
+import { X, Flame, Star, Clock, Save, Repeat } from "lucide-react";
+import { Task, TaskPriority, TaskRecurrence } from "@/types/task";
 import { cn } from "@/lib/utils";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { VoiceInputButton } from "./VoiceInputButton";
@@ -14,8 +14,16 @@ interface EditTaskModalProps {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
+    recurrence?: TaskRecurrence;
   }) => Promise<void>;
 }
+
+const recurrenceOptions: { value: TaskRecurrence; label: string }[] = [
+  { value: null, label: "بدون تكرار" },
+  { value: "daily", label: "يومياً" },
+  { value: "weekly", label: "أسبوعياً" },
+  { value: "monthly", label: "شهرياً" },
+];
 
 const priorities: { value: TaskPriority; label: string; icon: React.ReactNode; color: string }[] = [
   { value: "urgent", label: "عاجل", icon: <Flame className="w-5 h-5" />, color: "bg-urgent text-urgent-foreground" },
@@ -28,6 +36,7 @@ export function EditTaskModal({ isOpen, task, onClose, onSave }: EditTaskModalPr
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("important");
   const [dueTime, setDueTime] = useState("");
+  const [recurrence, setRecurrence] = useState<TaskRecurrence>(null);
   const [activeField, setActiveField] = useState<"title" | "description">("title");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -48,6 +57,7 @@ export function EditTaskModal({ isOpen, task, onClose, onSave }: EditTaskModalPr
       setDescription(task.description || "");
       setPriority(task.priority);
       setDueTime(task.dueTime || "");
+      setRecurrence(task.recurrence || null);
     }
   }, [task, isOpen]);
 
@@ -92,6 +102,7 @@ export function EditTaskModal({ isOpen, task, onClose, onSave }: EditTaskModalPr
         description: description.trim() || undefined,
         priority,
         dueTime: dueTime || undefined,
+        recurrence: recurrence || undefined,
       });
       onClose();
     } finally {
@@ -208,6 +219,31 @@ export function EditTaskModal({ isOpen, task, onClose, onSave }: EditTaskModalPr
               onChange={(e) => setDueTime(e.target.value)}
               className="w-full px-4 py-3 rounded-xl bg-muted border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
             />
+          </div>
+
+          {/* Recurrence */}
+          <div>
+            <label className="block text-sm font-medium mb-2 flex items-center gap-2">
+              <Repeat className="w-4 h-4" />
+              التكرار
+            </label>
+            <div className="flex gap-2 flex-wrap">
+              {recurrenceOptions.map((option) => (
+                <button
+                  key={option.value ?? "none"}
+                  type="button"
+                  onClick={() => setRecurrence(option.value)}
+                  className={cn(
+                    "px-4 py-2 rounded-xl font-medium transition-all",
+                    recurrence === option.value
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted hover:bg-muted/80 text-muted-foreground"
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Submit */}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Task, TaskPriority } from "@/types/task";
+import { Task, TaskPriority, TaskRecurrence } from "@/types/task";
 import { toast } from "sonner";
 
 const priorityPoints: Record<TaskPriority, number> = {
@@ -38,9 +38,10 @@ export function useTasks() {
         priority: t.priority as TaskPriority,
         dueDate: t.due_date ? new Date(t.due_date) : undefined,
         dueTime: t.due_time || undefined,
-        completed: t.completed,
+        recurrence: t.recurrence as TaskRecurrence || undefined,
+        completed: t.completed ?? false,
         createdAt: new Date(t.created_at),
-        points: t.points,
+        points: t.points ?? 10,
       }));
 
       setTasks(formattedTasks);
@@ -61,6 +62,7 @@ export function useTasks() {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
+    recurrence?: TaskRecurrence;
   }) => {
     if (!user) return;
 
@@ -73,6 +75,7 @@ export function useTasks() {
           description: taskData.description,
           priority: taskData.priority,
           due_time: taskData.dueTime,
+          recurrence: taskData.recurrence || null,
           points: priorityPoints[taskData.priority],
         })
         .select()
@@ -86,9 +89,10 @@ export function useTasks() {
         description: data.description || undefined,
         priority: data.priority as TaskPriority,
         dueTime: data.due_time || undefined,
-        completed: data.completed,
+        recurrence: data.recurrence as TaskRecurrence || undefined,
+        completed: data.completed ?? false,
         createdAt: new Date(data.created_at),
-        points: data.points,
+        points: data.points ?? 10,
       };
 
       setTasks((prev) => [newTask, ...prev]);
@@ -104,6 +108,7 @@ export function useTasks() {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
+    recurrence?: TaskRecurrence;
   }) => {
     if (!user) return;
 
@@ -115,6 +120,7 @@ export function useTasks() {
           description: updates.description,
           priority: updates.priority,
           due_time: updates.dueTime,
+          recurrence: updates.recurrence || null,
           points: priorityPoints[updates.priority],
         })
         .eq("id", taskId)
@@ -131,9 +137,10 @@ export function useTasks() {
         priority: data.priority as TaskPriority,
         dueDate: data.due_date ? new Date(data.due_date) : undefined,
         dueTime: data.due_time || undefined,
-        completed: data.completed,
+        recurrence: data.recurrence as TaskRecurrence || undefined,
+        completed: data.completed ?? false,
         createdAt: new Date(data.created_at),
-        points: data.points,
+        points: data.points ?? 10,
       };
 
       setTasks((prev) =>
@@ -152,6 +159,7 @@ export function useTasks() {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
+    recurrence?: TaskRecurrence;
   }>) => {
     if (!user || tasksData.length === 0) return;
 
@@ -162,6 +170,7 @@ export function useTasks() {
         description: task.description,
         priority: task.priority,
         due_time: task.dueTime,
+        recurrence: task.recurrence || null,
         points: priorityPoints[task.priority],
       }));
 
@@ -178,9 +187,10 @@ export function useTasks() {
         description: t.description || undefined,
         priority: t.priority as TaskPriority,
         dueTime: t.due_time || undefined,
-        completed: t.completed,
+        recurrence: t.recurrence as TaskRecurrence || undefined,
+        completed: t.completed ?? false,
         createdAt: new Date(t.created_at),
-        points: t.points,
+        points: t.points ?? 10,
       }));
 
       setTasks((prev) => [...newTasks, ...prev]);
