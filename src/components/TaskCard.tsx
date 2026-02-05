@@ -1,5 +1,5 @@
-import { Check, Clock, Flame, Star, Trash2, Pencil } from "lucide-react";
-import { Task, TaskPriority } from "@/types/task";
+import { Check, Clock, Flame, Star, Trash2, Pencil, Repeat } from "lucide-react";
+import { Task, TaskPriority, TaskRecurrence } from "@/types/task";
 import { cn } from "@/lib/utils";
 
 interface TaskCardProps {
@@ -34,6 +34,12 @@ const priorityConfig: Record<TaskPriority, {
     classes: "border-later/30 bg-later/5",
     badge: "bg-later text-later-foreground",
   },
+};
+
+const recurrenceLabels: Record<NonNullable<TaskRecurrence>, string> = {
+  daily: "يومياً",
+  weekly: "أسبوعياً",
+  monthly: "شهرياً",
 };
 
 export function TaskCard({ task, onComplete, onDelete, onEdit, index }: TaskCardProps) {
@@ -93,18 +99,28 @@ export function TaskCard({ task, onComplete, onDelete, onEdit, index }: TaskCard
               {task.description}
             </p>
           )}
-          {(task.dueDate || task.dueTime) && (
-            <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-              <Clock className="w-3 h-3" />
-              {task.dueTime && <span>{task.dueTime}</span>}
-              {task.dueDate && (
-                <span>
-                  {new Date(task.dueDate).toLocaleDateString('ar-SA', {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric'
-                  })}
-                </span>
+          {(task.dueDate || task.dueTime || task.recurrence) && (
+            <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground flex-wrap">
+              {(task.dueDate || task.dueTime) && (
+                <div className="flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  {task.dueTime && <span>{task.dueTime}</span>}
+                  {task.dueDate && (
+                    <span>
+                      {new Date(task.dueDate).toLocaleDateString('ar-SA', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric'
+                      })}
+                    </span>
+                  )}
+                </div>
+              )}
+              {task.recurrence && (
+                <div className="flex items-center gap-1 bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                  <Repeat className="w-3 h-3" />
+                  <span>{recurrenceLabels[task.recurrence]}</span>
+                </div>
               )}
             </div>
           )}
