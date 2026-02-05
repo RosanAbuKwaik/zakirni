@@ -66,6 +66,7 @@ export type Database = {
           id: string
           points: number | null
           priority: string
+          recurrence: string | null
           title: string
           updated_at: string
           user_id: string
@@ -79,6 +80,7 @@ export type Database = {
           id?: string
           points?: number | null
           priority: string
+          recurrence?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -92,6 +94,7 @@ export type Database = {
           id?: string
           points?: number | null
           priority?: string
+          recurrence?: string | null
           title?: string
           updated_at?: string
           user_id?: string
