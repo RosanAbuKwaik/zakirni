@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
 import { useTaskStats } from "@/hooks/use-task-stats";
+import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
+import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -24,6 +26,7 @@ const chartTooltipStyle = {
 
 export default function Stats() {
   const navigate = useNavigate();
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const { tasks, loading: tasksLoading } = useTasks();
   const { profile, loading: profileLoading } = useProfile();
   const {
@@ -50,7 +53,17 @@ export default function Stats() {
 
   const stats = profile?.stats;
 
+  // Keyboard shortcuts for Stats page
+  const shortcuts: KeyboardShortcut[] = [
+    { key: "h", description: "العودة للرئيسية", action: () => navigate("/") },
+    { key: "Escape", description: "إغلاق النافذة", action: () => setIsShortcutsOpen(false) },
+    { key: "?", shift: true, description: "عرض الاختصارات", action: () => setIsShortcutsOpen(true) },
+  ];
+
+  useKeyboardShortcuts(shortcuts, !isShortcutsOpen || shortcuts.some(s => s.key === "Escape"));
+
   return (
+    <>
     <div className="min-h-screen pb-12">
       {/* Header */}
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/50 border-b border-border">
@@ -292,6 +305,11 @@ export default function Stats() {
         </div>
       </main>
     </div>
+    <KeyboardShortcutsDialog
+      isOpen={isShortcutsOpen}
+      onClose={() => setIsShortcutsOpen(false)}
+    />
+    </>
   );
 }
 
