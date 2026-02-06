@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Task, TaskPriority } from "@/types/task";
 import { Header } from "@/components/Header";
 import { StatsCard } from "@/components/StatsCard";
@@ -10,7 +11,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { QuickAddBar } from "@/components/QuickAddBar";
 import { FloatingVoiceButton } from "@/components/FloatingVoiceButton";
 import { BulkAddModal } from "@/components/BulkAddModal";
-import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
+import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, PieChart } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
@@ -23,6 +24,7 @@ const priorityOrder: Record<TaskPriority, number> = {
 };
 
 export default function Index() {
+  const navigate = useNavigate();
   const { tasks, loading: tasksLoading, addTask, updateTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
   const [isModalOpen, setIsModalOpen] = useState(false);
