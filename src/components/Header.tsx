@@ -1,6 +1,7 @@
-import { Brain, Bell, Moon, BellOff, BellRing, LogOut } from "lucide-react";
+import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 interface HeaderProps {
@@ -21,6 +22,7 @@ export function Header({
   userName,
 }: HeaderProps) {
   const { signOut } = useAuth();
+  const navigate = useNavigate();
 
   const getNotificationIcon = () => {
     if (!isNotificationSupported) return <BellOff className="w-5 h-5" />;
@@ -54,6 +56,15 @@ export function Header({
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            {/* Stats */}
+            <button
+              onClick={() => navigate("/stats")}
+              className="p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
+              title="الإحصائيات"
+            >
+              <BarChart3 className="w-5 h-5" />
+            </button>
+
             {/* DND Toggle */}
             <button
               onClick={onToggleDND}
