@@ -11,8 +11,10 @@ import { EmptyState } from "@/components/EmptyState";
 import { QuickAddBar } from "@/components/QuickAddBar";
 import { FloatingVoiceButton } from "@/components/FloatingVoiceButton";
 import { BulkAddModal } from "@/components/BulkAddModal";
+import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
 import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, PieChart } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
+import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
@@ -30,6 +32,7 @@ export default function Index() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
 
@@ -52,6 +55,32 @@ export default function Index() {
     tasks,
     doNotDisturb,
   });
+
+  // Check if any dialog is open
+  const anyDialogOpen = isModalOpen || isSummaryOpen || isBulkAddOpen || isShortcutsOpen || !!editingTask;
+
+  // Keyboard shortcuts
+  const shortcuts: KeyboardShortcut[] = [
+    { key: "n", description: "إضافة مهمة جديدة", action: () => setIsModalOpen(true) },
+    { key: "b", description: "إضافة مهام متعددة", action: () => setIsBulkAddOpen(true) },
+    { key: "s", description: "فتح الإحصائيات", action: () => navigate("/stats") },
+    { key: "d", description: "فتح ملخص اليوم", action: () => setIsSummaryOpen(true) },
+    { key: "m", description: "تبديل وضع عدم الإزعاج", action: () => setDoNotDisturb(prev => !prev) },
+    { key: "/", description: "التركيز على شريط البحث", action: () => {
+      const input = document.getElementById("quick-add-input");
+      if (input) input.focus();
+    }},
+    { key: "Escape", description: "إغلاق النافذة", action: () => {
+      setIsModalOpen(false);
+      setIsSummaryOpen(false);
+      setIsBulkAddOpen(false);
+      setIsShortcutsOpen(false);
+      setEditingTask(null);
+    }},
+    { key: "?", shift: true, description: "عرض الاختصارات", action: () => setIsShortcutsOpen(true) },
+  ];
+
+  useKeyboardShortcuts(shortcuts, !anyDialogOpen || shortcuts.some(s => s.key === "Escape"));
 
   // Sort tasks by priority
   const sortedTasks = useMemo(() => {
@@ -108,6 +137,7 @@ export default function Index() {
         onRequestNotificationPermission={requestPermission}
         isNotificationSupported={isSupported}
         userName={profile?.displayName}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
       <main className="container mx-auto px-4 py-6">
@@ -296,6 +326,11 @@ export default function Index() {
         onClose={() => setIsSummaryOpen(false)}
         tasks={tasks}
         stats={stats}
+      />
+
+      <KeyboardShortcutsDialog
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
       />
     </div>
   );

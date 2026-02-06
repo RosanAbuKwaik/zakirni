@@ -1,8 +1,9 @@
-import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3 } from "lucide-react";
+import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface HeaderProps {
   doNotDisturb: boolean;
@@ -11,6 +12,7 @@ interface HeaderProps {
   onRequestNotificationPermission: () => Promise<boolean>;
   isNotificationSupported: boolean;
   userName?: string | null;
+  onOpenShortcuts?: () => void;
 }
 
 export function Header({ 
@@ -20,6 +22,7 @@ export function Header({
   onRequestNotificationPermission,
   isNotificationSupported,
   userName,
+  onOpenShortcuts,
 }: HeaderProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
@@ -56,6 +59,23 @@ export function Header({
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            {/* Keyboard Shortcuts */}
+            {onOpenShortcuts && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={onOpenShortcuts}
+                    className="p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
+                  >
+                    <Keyboard className="w-5 h-5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>اختصارات لوحة المفاتيح <kbd className="ml-1 text-xs opacity-70">Shift+?</kbd></p>
+                </TooltipContent>
+              </Tooltip>
+            )}
+
             {/* Stats */}
             <button
               onClick={() => navigate("/stats")}

@@ -149,6 +149,7 @@ export function QuickAddBar({ onAdd }: QuickAddBarProps) {
 
           {/* Input Field */}
           <Input
+            id="quick-add-input"
             value={displayValue}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
