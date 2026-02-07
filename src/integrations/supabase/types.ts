@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          achievement_key: string
+          id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_key: string
+          id?: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_key?: string
+          id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      daily_challenges: {
+        Row: {
+          bonus_points: number
+          challenge_date: string
+          challenge_type: string
+          completed: boolean
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          bonus_points?: number
+          challenge_date?: string
+          challenge_type: string
+          completed?: boolean
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          bonus_points?: number
+          challenge_date?: string
+          challenge_type?: string
+          completed?: boolean
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

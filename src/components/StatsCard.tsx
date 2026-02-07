@@ -1,12 +1,16 @@
-import { Trophy, Flame, Target, Zap } from "lucide-react";
+import { Trophy, Flame, Target, Zap, Award, Quote } from "lucide-react";
 import { UserStats } from "@/types/task";
+import { getTodayQuote } from "@/data/quotes";
 
 interface StatsCardProps {
   stats: UserStats;
+  unlockedAchievements?: number;
+  totalAchievements?: number;
 }
 
-export function StatsCard({ stats }: StatsCardProps) {
+export function StatsCard({ stats, unlockedAchievements = 0, totalAchievements = 0 }: StatsCardProps) {
   const levelProgress = (stats.totalPoints % 100) / 100;
+  const quote = getTodayQuote();
   
   return (
     <div className="gradient-card rounded-2xl border border-border p-6 shadow-card">
@@ -42,32 +46,50 @@ export function StatsCard({ stats }: StatsCardProps) {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="bg-muted/50 rounded-xl p-4 text-center">
-          <div className="flex justify-center mb-2">
-            <Target className="w-6 h-6 text-success" />
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-muted/50 rounded-xl p-3 text-center">
+          <div className="flex justify-center mb-1">
+            <Target className="w-5 h-5 text-success" />
           </div>
-          <p className="text-2xl font-bold">{stats.completedToday}</p>
-          <p className="text-xs text-muted-foreground">مهام اليوم</p>
+          <p className="text-xl font-bold">{stats.completedToday}</p>
+          <p className="text-[10px] text-muted-foreground">مهام اليوم</p>
         </div>
-        <div className="bg-muted/50 rounded-xl p-4 text-center">
-          <div className="flex justify-center mb-2">
-            <Flame className="w-6 h-6 text-urgent" />
+        <div className="bg-muted/50 rounded-xl p-3 text-center">
+          <div className="flex justify-center mb-1">
+            <Flame className="w-5 h-5 text-urgent" />
           </div>
-          <p className="text-2xl font-bold">{stats.streak}</p>
-          <p className="text-xs text-muted-foreground">أيام متتالية</p>
+          <p className="text-xl font-bold">{stats.streak}</p>
+          <p className="text-[10px] text-muted-foreground">أيام متتالية</p>
+        </div>
+        <div className="bg-muted/50 rounded-xl p-3 text-center">
+          <div className="flex justify-center mb-1">
+            <Award className="w-5 h-5 text-primary" />
+          </div>
+          <p className="text-xl font-bold">{unlockedAchievements}/{totalAchievements}</p>
+          <p className="text-[10px] text-muted-foreground">إنجازات</p>
         </div>
       </div>
 
       {/* Motivation Message */}
       <div className="mt-4 p-3 rounded-xl bg-primary/10 border border-primary/20">
         <div className="flex items-center gap-2 text-sm">
-          <Zap className="w-4 h-4 text-primary" />
+          <Zap className="w-4 h-4 text-primary shrink-0" />
           <span className="text-primary font-medium">
             {stats.completedToday >= 3 
               ? "أداء رائع! استمر 🔥" 
               : "أكمل 3 مهام لتحصل على مكافأة!"}
           </span>
+        </div>
+      </div>
+
+      {/* Daily Quote */}
+      <div className="mt-3 p-3 rounded-xl bg-muted/30 border border-border/50">
+        <div className="flex gap-2">
+          <Quote className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+          <div>
+            <p className="text-xs text-muted-foreground leading-relaxed">"{quote.text}"</p>
+            <p className="text-[10px] text-muted-foreground/70 mt-1">— {quote.author}</p>
+          </div>
         </div>
       </div>
     </div>
