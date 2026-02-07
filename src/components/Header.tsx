@@ -1,4 +1,4 @@
-import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard } from "lucide-react";
+import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -13,6 +13,8 @@ interface HeaderProps {
   isNotificationSupported: boolean;
   userName?: string | null;
   onOpenShortcuts?: () => void;
+  onOpenAchievements?: () => void;
+  achievementCount?: number;
 }
 
 export function Header({ 
@@ -23,6 +25,8 @@ export function Header({
   isNotificationSupported,
   userName,
   onOpenShortcuts,
+  onOpenAchievements,
+  achievementCount = 0,
 }: HeaderProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
@@ -59,6 +63,28 @@ export function Header({
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            {/* Achievements */}
+            {onOpenAchievements && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={onOpenAchievements}
+                    className="relative p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
+                  >
+                    <Trophy className="w-5 h-5" />
+                    {achievementCount > 0 && (
+                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center px-1">
+                        {achievementCount}
+                      </span>
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>الإنجازات <kbd className="ml-1 text-xs opacity-70">A</kbd></p>
+                </TooltipContent>
+              </Tooltip>
+            )}
+
             {/* Keyboard Shortcuts */}
             {onOpenShortcuts && (
               <Tooltip>

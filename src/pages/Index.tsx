@@ -12,9 +12,16 @@ import { QuickAddBar } from "@/components/QuickAddBar";
 import { FloatingVoiceButton } from "@/components/FloatingVoiceButton";
 import { BulkAddModal } from "@/components/BulkAddModal";
 import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
-import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, PieChart } from "lucide-react";
+import { AchievementsModal } from "@/components/AchievementsModal";
+import { AchievementUnlockedToast } from "@/components/AchievementUnlockedToast";
+import { WelcomeBanner } from "@/components/WelcomeBanner";
+import { DailyProgressBar } from "@/components/DailyProgressBar";
+import { DailyChallenge } from "@/components/DailyChallenge";
+import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
+import { useAchievements } from "@/hooks/use-achievements";
+import { useDailyChallenge } from "@/hooks/use-daily-challenge";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
@@ -33,6 +40,7 @@ export default function Index() {
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
 
@@ -50,6 +58,10 @@ export default function Index() {
     level: 1,
   };
 
+  // Achievements & Daily Challenge
+  const { achievements, unlockedCount, totalCount, newlyUnlocked, dismissNewAchievement } = useAchievements(tasks, stats);
+  const { challenge, justCompleted, dismissCompletion, timeLeft } = useDailyChallenge(tasks, stats.completedToday);
+
   // Enable smart notifications
   const { permission, requestPermission, isSupported } = useTaskReminders({
     tasks,
@@ -57,7 +69,7 @@ export default function Index() {
   });
 
   // Check if any dialog is open
-  const anyDialogOpen = isModalOpen || isSummaryOpen || isBulkAddOpen || isShortcutsOpen || !!editingTask;
+  const anyDialogOpen = isModalOpen || isSummaryOpen || isBulkAddOpen || isShortcutsOpen || isAchievementsOpen || !!editingTask;
 
   // Keyboard shortcuts
   const shortcuts: KeyboardShortcut[] = [
@@ -66,6 +78,7 @@ export default function Index() {
     { key: "s", description: "فتح الإحصائيات", action: () => navigate("/stats") },
     { key: "d", description: "فتح ملخص اليوم", action: () => setIsSummaryOpen(true) },
     { key: "m", description: "تبديل وضع عدم الإزعاج", action: () => setDoNotDisturb(prev => !prev) },
+    { key: "a", description: "فتح الإنجازات", action: () => setIsAchievementsOpen(true) },
     { key: "/", description: "التركيز على شريط البحث", action: () => {
       const input = document.getElementById("quick-add-input");
       if (input) input.focus();
@@ -75,6 +88,7 @@ export default function Index() {
       setIsSummaryOpen(false);
       setIsBulkAddOpen(false);
       setIsShortcutsOpen(false);
+      setIsAchievementsOpen(false);
       setEditingTask(null);
     }},
     { key: "?", shift: true, description: "عرض الاختصارات", action: () => setIsShortcutsOpen(true) },
@@ -138,9 +152,25 @@ export default function Index() {
         isNotificationSupported={isSupported}
         userName={profile?.displayName}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        onOpenAchievements={() => setIsAchievementsOpen(true)}
+        achievementCount={unlockedCount}
       />
 
       <main className="container mx-auto px-4 py-6">
+        {/* Welcome Banner */}
+        <WelcomeBanner
+          userName={profile?.displayName}
+          streak={stats.streak}
+          pendingTasks={sortedTasks.length}
+          urgentTasks={tasksByPriority.urgent.length}
+        />
+
+        {/* Daily Progress Bar */}
+        <DailyProgressBar
+          completed={stats.completedToday}
+          total={sortedTasks.length + stats.completedToday}
+        />
+
         {/* Quick Add Bar */}
         <div className="mb-6">
           <QuickAddBar onAdd={handleAddTask} />
@@ -159,11 +189,14 @@ export default function Index() {
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Stats Sidebar */}
-          <div className="lg:col-span-1">
-            <StatsCard stats={stats} />
+          <div className="lg:col-span-1 space-y-4">
+            <StatsCard stats={stats} unlockedAchievements={unlockedCount} totalAchievements={totalCount} />
+            
+            {/* Daily Challenge */}
+            <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
             
             {/* Quick Stats */}
-            <div className="mt-4 gradient-card rounded-2xl border border-border p-4 shadow-card">
+            <div className="gradient-card rounded-2xl border border-border p-4 shadow-card">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold">ملخص المهام</h3>
                 <Button 
@@ -331,6 +364,20 @@ export default function Index() {
       <KeyboardShortcutsDialog
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
+      />
+
+      <AchievementsModal
+        isOpen={isAchievementsOpen}
+        onClose={() => setIsAchievementsOpen(false)}
+        achievements={achievements}
+        unlockedCount={unlockedCount}
+        totalCount={totalCount}
+      />
+
+      {/* Achievement Unlocked Toast */}
+      <AchievementUnlockedToast
+        achievement={newlyUnlocked}
+        onDismiss={dismissNewAchievement}
       />
     </div>
   );
