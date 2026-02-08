@@ -43,6 +43,15 @@ export default function Stats() {
     { name: "الإنجاز", value: completionRate, fill: "hsl(45, 93%, 58%)" },
   ], [completionRate]);
 
+  // Keyboard shortcuts for Stats page - MUST be before any early returns
+  const shortcuts: KeyboardShortcut[] = [
+    { key: "h", description: "العودة للرئيسية", action: () => navigate("/") },
+    { key: "Escape", description: "إغلاق النافذة", action: () => setIsShortcutsOpen(false) },
+    { key: "?", shift: true, description: "عرض الاختصارات", action: () => setIsShortcutsOpen(true) },
+  ];
+
+  useKeyboardShortcuts(shortcuts, !isShortcutsOpen || shortcuts.some(s => s.key === "Escape"));
+
   if (tasksLoading || profileLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -52,15 +61,6 @@ export default function Stats() {
   }
 
   const stats = profile?.stats;
-
-  // Keyboard shortcuts for Stats page
-  const shortcuts: KeyboardShortcut[] = [
-    { key: "h", description: "العودة للرئيسية", action: () => navigate("/") },
-    { key: "Escape", description: "إغلاق النافذة", action: () => setIsShortcutsOpen(false) },
-    { key: "?", shift: true, description: "عرض الاختصارات", action: () => setIsShortcutsOpen(true) },
-  ];
-
-  useKeyboardShortcuts(shortcuts, !isShortcutsOpen || shortcuts.some(s => s.key === "Escape"));
 
   return (
     <>
