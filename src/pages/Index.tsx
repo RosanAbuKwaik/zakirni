@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Task, TaskPriority } from "@/types/task";
 import { Header } from "@/components/Header";
@@ -17,6 +17,7 @@ import { AchievementUnlockedToast } from "@/components/AchievementUnlockedToast"
 import { WelcomeBanner } from "@/components/WelcomeBanner";
 import { DailyProgressBar } from "@/components/DailyProgressBar";
 import { DailyChallenge } from "@/components/DailyChallenge";
+import { FocusTimerModal } from "@/components/FocusTimerModal";
 import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
@@ -27,6 +28,9 @@ import { RewardsSection } from "@/components/RewardsSection";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const priorityOrder: Record<TaskPriority, number> = {
   urgent: 0,
@@ -35,6 +39,7 @@ const priorityOrder: Record<TaskPriority, number> = {
 };
 
 export default function Index() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { tasks, loading: tasksLoading, addTask, updateTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
@@ -44,6 +49,7 @@ export default function Index() {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [focusTask, setFocusTask] = useState<Task | null>(null);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
 
   // Refetch profile when task is completed
@@ -72,7 +78,7 @@ export default function Index() {
   });
 
   // Check if any dialog is open
-  const anyDialogOpen = isModalOpen || isSummaryOpen || isBulkAddOpen || isShortcutsOpen || isAchievementsOpen || !!editingTask;
+  const anyDialogOpen = isModalOpen || isSummaryOpen || isBulkAddOpen || isShortcutsOpen || isAchievementsOpen || !!editingTask || !!focusTask;
 
   // Keyboard shortcuts
   const shortcuts: KeyboardShortcut[] = [
@@ -93,6 +99,7 @@ export default function Index() {
       setIsShortcutsOpen(false);
       setIsAchievementsOpen(false);
       setEditingTask(null);
+      setFocusTask(null);
     }},
     { key: "?", shift: true, description: "عرض الاختصارات", action: () => setIsShortcutsOpen(true) },
   ];
@@ -127,6 +134,32 @@ export default function Index() {
   const handleDeleteTask = async (id: string) => {
     await deleteTask(id);
   };
+
+  const handleFocusSessionComplete = useCallback(async (taskId: string, bonusPoints: number) => {
+    // Award bonus points via profile update
+    try {
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("total_points, level")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (profileData) {
+        const newTotal = (profileData.total_points ?? 0) + bonusPoints;
+        await supabase
+          .from("profiles")
+          .update({
+            total_points: newTotal,
+            level: Math.floor(newTotal / 100) + 1,
+          })
+          .eq("user_id", user!.id);
+        await refetchProfile();
+        toast.success(`+${bonusPoints} نقطة تركيز! 🧠`);
+      }
+    } catch (error) {
+      console.error("Error awarding focus points:", error);
+    }
+  }, [user, refetchProfile]);
 
   const tasksByPriority = {
     urgent: sortedTasks.filter(t => t.priority === "urgent"),
@@ -268,6 +301,7 @@ export default function Index() {
                           onComplete={handleCompleteTask}
                           onDelete={handleDeleteTask}
                           onEdit={setEditingTask}
+                          onFocus={setFocusTask}
                           index={i}
                         />
                       ))}
@@ -290,6 +324,7 @@ export default function Index() {
                           onComplete={handleCompleteTask}
                           onDelete={handleDeleteTask}
                           onEdit={setEditingTask}
+                          onFocus={setFocusTask}
                           index={i}
                         />
                       ))}
@@ -312,6 +347,7 @@ export default function Index() {
                           onComplete={handleCompleteTask}
                           onDelete={handleDeleteTask}
                           onEdit={setEditingTask}
+                          onFocus={setFocusTask}
                           index={i}
                         />
                       ))}
@@ -384,6 +420,14 @@ export default function Index() {
         achievements={achievements}
         unlockedCount={unlockedCount}
         totalCount={totalCount}
+      />
+
+      {/* Focus Timer Modal */}
+      <FocusTimerModal
+        isOpen={!!focusTask}
+        task={focusTask}
+        onClose={() => setFocusTask(null)}
+        onSessionComplete={handleFocusSessionComplete}
       />
 
       {/* Achievement Unlocked Toast */}
