@@ -1,4 +1,4 @@
-import { Check, Clock, Flame, Star, Trash2, Pencil, Repeat } from "lucide-react";
+import { Check, Clock, Flame, Star, Trash2, Pencil, Repeat, Timer } from "lucide-react";
 import { Task, TaskPriority, TaskRecurrence } from "@/types/task";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +7,7 @@ interface TaskCardProps {
   onComplete: (id: string) => void;
   onDelete: (id: string) => void;
   onEdit: (task: Task) => void;
+  onFocus?: (task: Task) => void;
   index: number;
 }
 
@@ -42,7 +43,7 @@ const recurrenceLabels: Record<NonNullable<TaskRecurrence>, string> = {
   monthly: "شهرياً",
 };
 
-export function TaskCard({ task, onComplete, onDelete, onEdit, index }: TaskCardProps) {
+export function TaskCard({ task, onComplete, onDelete, onEdit, onFocus, index }: TaskCardProps) {
   const config = priorityConfig[task.priority];
   
   return (
@@ -128,6 +129,15 @@ export function TaskCard({ task, onComplete, onDelete, onEdit, index }: TaskCard
 
         {/* Action Buttons */}
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          {!task.completed && onFocus && (
+            <button
+              onClick={() => onFocus(task)}
+              className="p-2 rounded-lg hover:bg-primary/10 text-primary"
+              title="وضع التركيز"
+            >
+              <Timer className="w-4 h-4" />
+            </button>
+          )}
           {!task.completed && (
             <button
               onClick={() => onEdit(task)}
