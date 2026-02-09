@@ -22,6 +22,8 @@ import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { useAchievements } from "@/hooks/use-achievements";
 import { useDailyChallenge } from "@/hooks/use-daily-challenge";
+import { useRewards } from "@/hooks/use-rewards";
+import { RewardsSection } from "@/components/RewardsSection";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
@@ -61,6 +63,7 @@ export default function Index() {
   // Achievements & Daily Challenge
   const { achievements, unlockedCount, totalCount, newlyUnlocked, dismissNewAchievement } = useAchievements(tasks, stats);
   const { challenge, justCompleted, dismissCompletion, timeLeft } = useDailyChallenge(tasks, stats.completedToday);
+  const { rewards, addReward, claimReward, deleteReward } = useRewards();
 
   // Enable smart notifications
   const { permission, requestPermission, isSupported } = useTaskReminders({
@@ -194,6 +197,15 @@ export default function Index() {
             
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
+
+            {/* Custom Rewards */}
+            <RewardsSection
+              rewards={rewards}
+              totalPoints={stats.totalPoints}
+              onAdd={addReward}
+              onClaim={claimReward}
+              onDelete={deleteReward}
+            />
             
             {/* Quick Stats */}
             <div className="gradient-card rounded-2xl border border-border p-4 shadow-card">
