@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Task, TaskPriority } from "@/types/task";
-import { startOfWeek, endOfWeek, eachDayOfInterval, format, subDays, isToday, isSameDay } from "date-fns";
+import { startOfWeek, endOfWeek, eachDayOfInterval, format, subDays, subWeeks, isToday, isSameDay, isWithinInterval } from "date-fns";
 import { ar } from "date-fns/locale";
 
 export interface DailyData {
@@ -133,6 +133,44 @@ export function useTaskStats(tasks: Task[]) {
     ];
   }, [tasks]);
 
+  // Weekly leaderboard data - last 4 weeks comparison
+  const weeklyLeaderboard = useMemo(() => {
+    const weeks: { week: string; completed: number; points: number; created: number; rate: number }[] = [];
+    for (let i = 3; i >= 0; i--) {
+      const weekStart = startOfWeek(subWeeks(new Date(), i), { weekStartsOn: 6 });
+      const weekEnd = endOfWeek(subWeeks(new Date(), i), { weekStartsOn: 6 });
+      const label = i === 0 ? "هذا الأسبوع" : i === 1 ? "الأسبوع الماضي" : `قبل ${i} أسابيع`;
+
+      const weekTasks = tasks.filter((t) => isWithinInterval(t.createdAt, { start: weekStart, end: weekEnd }));
+      const completed = weekTasks.filter((t) => t.completed).length;
+      const created = weekTasks.length;
+      const points = weekTasks.filter((t) => t.completed).reduce((s, t) => s + t.points, 0);
+      const rate = created > 0 ? Math.round((completed / created) * 100) : 0;
+
+      weeks.push({ week: label, completed, points, created, rate });
+    }
+    return weeks;
+  }, [tasks]);
+
+  // Daily goals tracking for current week
+  const weeklyGoalsData = useMemo(() => {
+    const weekStart = startOfWeek(new Date(), { weekStartsOn: 6 });
+    const weekEnd = endOfWeek(new Date(), { weekStartsOn: 6 });
+    const days = eachDayOfInterval({ start: weekStart, end: weekEnd });
+    const dailyGoal = 3; // default goal: 3 tasks per day
+
+    return days.map((day) => {
+      const dayLabel = isToday(day) ? "اليوم" : format(day, "EEE", { locale: ar });
+      const completed = tasks.filter((t) => t.completed && isSameDay(t.createdAt, day)).length;
+      return {
+        day: dayLabel,
+        completed,
+        goal: dailyGoal,
+        achieved: completed >= dailyGoal,
+      };
+    });
+  }, [tasks]);
+
   return {
     dailyData,
     priorityData,
@@ -141,5 +179,7 @@ export function useTaskStats(tasks: Task[]) {
     hourlyData,
     summaryStats,
     recurrenceData,
+    weeklyLeaderboard,
+    weeklyGoalsData,
   };
 }
