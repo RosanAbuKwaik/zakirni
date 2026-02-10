@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Task, TaskPriority } from "@/types/task";
 import { Header } from "@/components/Header";
 import { StatsCard } from "@/components/StatsCard";
-import { TaskCard } from "@/components/TaskCard";
+import { SwipeableTaskCard } from "@/components/SwipeableTaskCard";
 import { AddTaskModal } from "@/components/AddTaskModal";
 import { EditTaskModal } from "@/components/EditTaskModal";
 import { DailySummaryModal } from "@/components/DailySummaryModal";
@@ -295,7 +295,7 @@ export default function Index() {
                     </h2>
                     <div className="space-y-3">
                       {tasksByPriority.urgent.map((task, i) => (
-                        <TaskCard
+                        <SwipeableTaskCard
                           key={task.id}
                           task={task}
                           onComplete={handleCompleteTask}
@@ -318,7 +318,7 @@ export default function Index() {
                     </h2>
                     <div className="space-y-3">
                       {tasksByPriority.important.map((task, i) => (
-                        <TaskCard
+                        <SwipeableTaskCard
                           key={task.id}
                           task={task}
                           onComplete={handleCompleteTask}
@@ -341,7 +341,7 @@ export default function Index() {
                     </h2>
                     <div className="space-y-3">
                       {tasksByPriority.later.map((task, i) => (
-                        <TaskCard
+                        <SwipeableTaskCard
                           key={task.id}
                           task={task}
                           onComplete={handleCompleteTask}
@@ -363,7 +363,7 @@ export default function Index() {
                     </h2>
                     <div className="space-y-3 opacity-60">
                       {completedTasks.map((task, i) => (
-                        <TaskCard
+                        <SwipeableTaskCard
                           key={task.id}
                           task={task}
                           onComplete={handleCompleteTask}
