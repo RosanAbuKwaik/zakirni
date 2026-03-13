@@ -66,8 +66,13 @@ export function Header({
             </div>
           </div>
 
+          {/* Hearts */}
+          <div className="hidden md:flex items-center">
+            <HeartsDisplay hearts={hearts} maxHearts={maxHearts} />
+          </div>
+
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 md:gap-2">
             {/* Achievements */}
             {onOpenAchievements && (
               <Tooltip>
