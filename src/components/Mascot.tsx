@@ -41,41 +41,42 @@ export function Mascot({ mood = "happy", message, size = "md", className = "", s
   const sizeStyles = sizeMap[size];
 
   const bounceAnimation = useMemo(() => {
+    const ease = "easeInOut" as const;
     switch (mood) {
       case "excited":
       case "cheering":
         return {
           y: [0, -8, 0, -4, 0],
           rotate: [0, -5, 5, -3, 0],
-          transition: { duration: 1.2, repeat: Infinity, ease: "easeInOut" },
+          transition: { duration: 1.2, repeat: Infinity, ease } satisfies Transition,
         };
       case "happy":
       case "love":
         return {
           y: [0, -4, 0],
           scale: [1, 1.05, 1],
-          transition: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+          transition: { duration: 2, repeat: Infinity, ease } satisfies Transition,
         };
       case "sad":
         return {
           y: [0, 2, 0],
           rotate: [0, -2, 2, 0],
-          transition: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+          transition: { duration: 3, repeat: Infinity, ease } satisfies Transition,
         };
       case "sleeping":
         return {
           scale: [1, 1.03, 1],
-          transition: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+          transition: { duration: 3, repeat: Infinity, ease } satisfies Transition,
         };
       case "thinking":
         return {
           rotate: [0, 3, -3, 0],
-          transition: { duration: 2.5, repeat: Infinity, ease: "easeInOut" },
+          transition: { duration: 2.5, repeat: Infinity, ease } satisfies Transition,
         };
       default:
         return {
           y: [0, -3, 0],
-          transition: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+          transition: { duration: 2, repeat: Infinity, ease } satisfies Transition,
         };
     }
   }, [mood]);
