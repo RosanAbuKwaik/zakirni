@@ -6,6 +6,8 @@ import { UserStats } from "@/types/task";
 interface Profile {
   displayName: string | null;
   avatarUrl: string | null;
+  hearts: number;
+  maxHearts: number;
   stats: UserStats;
 }
 
@@ -34,6 +36,8 @@ export function useProfile() {
         setProfile({
           displayName: data.display_name,
           avatarUrl: data.avatar_url,
+          hearts: data.hearts ?? 5,
+          maxHearts: data.max_hearts ?? 5,
           stats: {
             totalPoints: data.total_points,
             completedToday: data.completed_today,

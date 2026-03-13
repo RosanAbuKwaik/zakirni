@@ -110,9 +110,11 @@ export type Database = {
           completed_today: number | null
           created_at: string
           display_name: string | null
+          hearts: number | null
           id: string
           last_activity_date: string | null
           level: number | null
+          max_hearts: number | null
           streak: number | null
           total_points: number | null
           updated_at: string
@@ -123,9 +125,11 @@ export type Database = {
           completed_today?: number | null
           created_at?: string
           display_name?: string | null
+          hearts?: number | null
           id?: string
           last_activity_date?: string | null
           level?: number | null
+          max_hearts?: number | null
           streak?: number | null
           total_points?: number | null
           updated_at?: string
@@ -136,9 +140,11 @@ export type Database = {
           completed_today?: number | null
           created_at?: string
           display_name?: string | null
+          hearts?: number | null
           id?: string
           last_activity_date?: string | null
           level?: number | null
+          max_hearts?: number | null
           streak?: number | null
           total_points?: number | null
           updated_at?: string

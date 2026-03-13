@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { HeartsDisplay } from "@/components/HeartsDisplay";
 
 interface HeaderProps {
   doNotDisturb: boolean;
@@ -15,6 +16,8 @@ interface HeaderProps {
   onOpenShortcuts?: () => void;
   onOpenAchievements?: () => void;
   achievementCount?: number;
+  hearts?: number;
+  maxHearts?: number;
 }
 
 export function Header({ 
@@ -27,6 +30,8 @@ export function Header({
   onOpenShortcuts,
   onOpenAchievements,
   achievementCount = 0,
+  hearts = 5,
+  maxHearts = 5,
 }: HeaderProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
@@ -61,8 +66,13 @@ export function Header({
             </div>
           </div>
 
+          {/* Hearts */}
+          <div className="hidden md:flex items-center">
+            <HeartsDisplay hearts={hearts} maxHearts={maxHearts} />
+          </div>
+
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 md:gap-2">
             {/* Achievements */}
             {onOpenAchievements && (
               <Tooltip>
