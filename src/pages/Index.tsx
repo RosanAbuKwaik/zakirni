@@ -18,6 +18,10 @@ import { WelcomeBanner } from "@/components/WelcomeBanner";
 import { DailyProgressBar } from "@/components/DailyProgressBar";
 import { DailyChallenge } from "@/components/DailyChallenge";
 import { FocusTimerModal } from "@/components/FocusTimerModal";
+import { Mascot, getMascotState } from "@/components/Mascot";
+import { HeartsDisplay } from "@/components/HeartsDisplay";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { XPGainAnimation } from "@/components/XPGainAnimation";
 import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
@@ -29,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
 import { useAuth } from "@/contexts/AuthContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -41,6 +46,7 @@ const priorityOrder: Record<TaskPriority, number> = {
 export default function Index() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const { tasks, loading: tasksLoading, addTask, updateTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -51,6 +57,7 @@ export default function Index() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [focusTask, setFocusTask] = useState<Task | null>(null);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
+  const [xpGain, setXpGain] = useState<{ points: number; show: boolean }>({ points: 0, show: false });
 
   // Refetch profile when task is completed
   useEffect(() => {
@@ -65,6 +72,9 @@ export default function Index() {
     streak: 0,
     level: 1,
   };
+
+  const hearts = profile?.hearts ?? 5;
+  const maxHearts = profile?.maxHearts ?? 5;
 
   // Achievements & Daily Challenge
   const { achievements, unlockedCount, totalCount, newlyUnlocked, dismissNewAchievement } = useAchievements(tasks, stats);
@@ -127,6 +137,10 @@ export default function Index() {
   };
 
   const handleCompleteTask = async (id: string) => {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      setXpGain({ points: task.points, show: true });
+    }
     await completeTask(id);
     await refetchProfile();
   };
@@ -136,7 +150,6 @@ export default function Index() {
   };
 
   const handleFocusSessionComplete = useCallback(async (taskId: string, bonusPoints: number) => {
-    // Award bonus points via profile update
     try {
       const { data: profileData } = await supabase
         .from("profiles")
@@ -154,7 +167,7 @@ export default function Index() {
           })
           .eq("user_id", user!.id);
         await refetchProfile();
-        toast.success(`+${bonusPoints} نقطة تركيز! 🧠`);
+        setXpGain({ points: bonusPoints, show: true });
       }
     } catch (error) {
       console.error("Error awarding focus points:", error);
@@ -166,6 +179,15 @@ export default function Index() {
     important: sortedTasks.filter(t => t.priority === "important"),
     later: sortedTasks.filter(t => t.priority === "later"),
   };
+
+  // Mascot state
+  const mascotState = getMascotState({
+    streak: stats.streak,
+    completedToday: stats.completedToday,
+    hearts,
+    pendingTasks: sortedTasks.length,
+    urgentTasks: tasksByPriority.urgent.length,
+  });
 
   if (tasksLoading || profileLoading) {
     return (
@@ -179,7 +201,7 @@ export default function Index() {
   }
 
   return (
-    <div className="min-h-screen pb-24">
+    <div className="min-h-screen pb-24 md:pb-8">
       <Header 
         doNotDisturb={doNotDisturb} 
         onToggleDND={() => setDoNotDisturb(!doNotDisturb)}
@@ -190,16 +212,21 @@ export default function Index() {
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
         onOpenAchievements={() => setIsAchievementsOpen(true)}
         achievementCount={unlockedCount}
+        hearts={hearts}
+        maxHearts={maxHearts}
       />
 
-      <main className="container mx-auto px-4 py-6">
-        {/* Welcome Banner */}
-        <WelcomeBanner
-          userName={profile?.displayName}
-          streak={stats.streak}
-          pendingTasks={sortedTasks.length}
-          urgentTasks={tasksByPriority.urgent.length}
-        />
+      <main className="container mx-auto px-3 md:px-4 py-4 md:py-6">
+        {/* Mascot + Welcome */}
+        <div className="mb-4 md:mb-6">
+          <div className="flex items-start gap-3">
+            <Mascot 
+              mood={mascotState.mood} 
+              message={mascotState.message} 
+              size={isMobile ? "sm" : "md"}
+            />
+          </div>
+        </div>
 
         {/* Daily Progress Bar */}
         <DailyProgressBar
@@ -208,24 +235,26 @@ export default function Index() {
         />
 
         {/* Quick Add Bar */}
-        <div className="mb-6">
+        <div className="mb-4 md:mb-6">
           <QuickAddBar onAdd={handleAddTask} />
-          <div className="flex justify-center mt-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsBulkAddOpen(true)}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <ListPlus className="w-4 h-4 ml-1" />
-              إضافة مهام متعددة
-            </Button>
-          </div>
+          {!isMobile && (
+            <div className="flex justify-center mt-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsBulkAddOpen(true)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <ListPlus className="w-4 h-4 ml-1" />
+                إضافة مهام متعددة
+              </Button>
+            </div>
+          )}
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Stats Sidebar */}
-          <div className="lg:col-span-1 space-y-4">
+        <div className="grid lg:grid-cols-3 gap-4 md:gap-6">
+          {/* Stats Sidebar - Hidden on mobile, shown in bottom sheet or separate page */}
+          <div className="hidden lg:block lg:col-span-1 space-y-4">
             <StatsCard stats={stats} unlockedAchievements={unlockedCount} totalAchievements={totalCount} />
             
             {/* Daily Challenge */}
@@ -280,8 +309,34 @@ export default function Index() {
             </div>
           </div>
 
+          {/* Mobile Stats Row */}
+          {isMobile && (
+            <div className="col-span-full">
+              <div className="grid grid-cols-3 gap-2 mb-4">
+                <div className="bg-card rounded-xl border border-border p-3 text-center">
+                  <p className="text-xl font-bold text-primary">{stats.level}</p>
+                  <p className="text-[10px] text-muted-foreground">المستوى</p>
+                </div>
+                <div className="bg-card rounded-xl border border-border p-3 text-center">
+                  <p className="text-xl font-bold">{stats.completedToday}</p>
+                  <p className="text-[10px] text-muted-foreground">مهام اليوم</p>
+                </div>
+                <div className="bg-card rounded-xl border border-border p-3 text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    <Flame className="w-4 h-4 text-urgent" />
+                    <p className="text-xl font-bold">{stats.streak}</p>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">السلسلة</p>
+                </div>
+              </div>
+
+              {/* Mobile Daily Challenge (compact) */}
+              <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
+            </div>
+          )}
+
           {/* Tasks Area */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-4 md:space-y-6">
             {sortedTasks.length === 0 && completedTasks.length === 0 ? (
               <EmptyState onAddTask={() => setIsModalOpen(true)} />
             ) : (
@@ -289,11 +344,11 @@ export default function Index() {
                 {/* Urgent Tasks */}
                 {tasksByPriority.urgent.length > 0 && (
                   <section>
-                    <h2 className="text-lg font-bold mb-3 flex items-center gap-2 text-urgent">
+                    <h2 className="text-base md:text-lg font-bold mb-2 md:mb-3 flex items-center gap-2 text-urgent">
                       <Flame className="w-5 h-5" />
                       المهام العاجلة
                     </h2>
-                    <div className="space-y-3">
+                    <div className="space-y-2 md:space-y-3">
                       {tasksByPriority.urgent.map((task, i) => (
                         <SwipeableTaskCard
                           key={task.id}
@@ -312,11 +367,11 @@ export default function Index() {
                 {/* Important Tasks */}
                 {tasksByPriority.important.length > 0 && (
                   <section>
-                    <h2 className="text-lg font-bold mb-3 flex items-center gap-2 text-important">
+                    <h2 className="text-base md:text-lg font-bold mb-2 md:mb-3 flex items-center gap-2 text-important">
                       <Star className="w-5 h-5" />
                       المهام المهمة
                     </h2>
-                    <div className="space-y-3">
+                    <div className="space-y-2 md:space-y-3">
                       {tasksByPriority.important.map((task, i) => (
                         <SwipeableTaskCard
                           key={task.id}
@@ -335,11 +390,11 @@ export default function Index() {
                 {/* Later Tasks */}
                 {tasksByPriority.later.length > 0 && (
                   <section>
-                    <h2 className="text-lg font-bold mb-3 flex items-center gap-2 text-later">
+                    <h2 className="text-base md:text-lg font-bold mb-2 md:mb-3 flex items-center gap-2 text-later">
                       <Clock className="w-5 h-5" />
                       لاحقاً
                     </h2>
-                    <div className="space-y-3">
+                    <div className="space-y-2 md:space-y-3">
                       {tasksByPriority.later.map((task, i) => (
                         <SwipeableTaskCard
                           key={task.id}
@@ -358,10 +413,10 @@ export default function Index() {
                 {/* Completed Tasks */}
                 {completedTasks.length > 0 && (
                   <section>
-                    <h2 className="text-lg font-bold mb-3 flex items-center gap-2 text-success">
+                    <h2 className="text-base md:text-lg font-bold mb-2 md:mb-3 flex items-center gap-2 text-success">
                       ✓ المهام المنجزة ({completedTasks.length})
                     </h2>
-                    <div className="space-y-3 opacity-60">
+                    <div className="space-y-2 md:space-y-3 opacity-60">
                       {completedTasks.map((task, i) => (
                         <SwipeableTaskCard
                           key={task.id}
@@ -381,7 +436,22 @@ export default function Index() {
         </div>
       </main>
 
-      <FloatingVoiceButton onAdd={handleAddTask} />
+      {/* Desktop: floating voice button, Mobile: bottom nav */}
+      {!isMobile && <FloatingVoiceButton onAdd={handleAddTask} />}
+
+      {isMobile && (
+        <MobileBottomNav
+          onAddTask={() => setIsModalOpen(true)}
+          onOpenAchievements={() => setIsAchievementsOpen(true)}
+        />
+      )}
+
+      {/* XP Gain Animation */}
+      <XPGainAnimation
+        points={xpGain.points}
+        show={xpGain.show}
+        onComplete={() => setXpGain({ points: 0, show: false })}
+      />
       
       <AddTaskModal
         isOpen={isModalOpen}
