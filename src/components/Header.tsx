@@ -30,6 +30,8 @@ export function Header({
   onOpenShortcuts,
   onOpenAchievements,
   achievementCount = 0,
+  hearts = 5,
+  maxHearts = 5,
 }: HeaderProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
