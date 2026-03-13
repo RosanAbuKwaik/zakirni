@@ -6,6 +6,8 @@ import { UserStats } from "@/types/task";
 interface Profile {
   displayName: string | null;
   avatarUrl: string | null;
+  hearts: number;
+  maxHearts: number;
   stats: UserStats;
 }
 
