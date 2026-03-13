@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { HeartsDisplay } from "@/components/HeartsDisplay";
 
 interface HeaderProps {
   doNotDisturb: boolean;
@@ -15,6 +16,8 @@ interface HeaderProps {
   onOpenShortcuts?: () => void;
   onOpenAchievements?: () => void;
   achievementCount?: number;
+  hearts?: number;
+  maxHearts?: number;
 }
 
 export function Header({ 
