@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Transition } from "framer-motion";
 import { useMemo } from "react";
 
 type MascotMood = "happy" | "excited" | "sad" | "sleeping" | "cheering" | "thinking" | "love";
