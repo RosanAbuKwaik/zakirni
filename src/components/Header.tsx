@@ -1,10 +1,11 @@
-import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard, Trophy } from "lucide-react";
+import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard, Trophy, Map } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { HeartsDisplay } from "@/components/HeartsDisplay";
+import { getLevelInfo } from "@/data/levels";
 
 interface HeaderProps {
   doNotDisturb: boolean;
@@ -18,6 +19,7 @@ interface HeaderProps {
   achievementCount?: number;
   hearts?: number;
   maxHearts?: number;
+  level?: number;
 }
 
 export function Header({ 
@@ -32,9 +34,11 @@ export function Header({
   achievementCount = 0,
   hearts = 5,
   maxHearts = 5,
+  level = 1,
 }: HeaderProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const levelInfo = getLevelInfo(level);
 
   const getNotificationIcon = () => {
     if (!isNotificationSupported) return <BellOff className="w-5 h-5" />;
@@ -66,8 +70,16 @@ export function Header({
             </div>
           </div>
 
-          {/* Hearts */}
-          <div className="hidden md:flex items-center">
+          {/* Level Badge + Hearts */}
+          <div className="hidden md:flex items-center gap-3">
+            <button
+              onClick={() => navigate("/progress")}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 transition-all"
+              title="مسار التقدم"
+            >
+              <span className="text-base">{levelInfo.emoji}</span>
+              <span className="text-sm font-bold text-primary">{levelInfo.title}</span>
+            </button>
             <HeartsDisplay hearts={hearts} maxHearts={maxHearts} />
           </div>
 

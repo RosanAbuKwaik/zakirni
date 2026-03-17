@@ -22,6 +22,7 @@ import { Mascot, getMascotState } from "@/components/Mascot";
 import { HeartsDisplay } from "@/components/HeartsDisplay";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { XPGainAnimation } from "@/components/XPGainAnimation";
+import { SmartNotificationBanner } from "@/components/SmartNotificationBanner";
 import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
@@ -214,6 +215,7 @@ export default function Index() {
         achievementCount={unlockedCount}
         hearts={hearts}
         maxHearts={maxHearts}
+        level={stats.level}
       />
 
       <main className="container mx-auto px-3 md:px-4 py-4 md:py-6">
@@ -227,6 +229,13 @@ export default function Index() {
             />
           </div>
         </div>
+
+        {/* Smart Notification Banner */}
+        <SmartNotificationBanner
+          stats={stats}
+          tasks={tasks}
+          hearts={hearts}
+        />
 
         {/* Daily Progress Bar */}
         <DailyProgressBar

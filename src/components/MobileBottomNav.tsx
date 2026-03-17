@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, BarChart3, Trophy, Plus } from "lucide-react";
+import { Home, BarChart3, Trophy, Plus, Map } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +14,9 @@ export function MobileBottomNav({ onAddTask, onOpenAchievements }: MobileBottomN
 
   const navItems = [
     { icon: Home, label: "الرئيسية", path: "/", action: () => navigate("/") },
-    { icon: BarChart3, label: "الإحصائيات", path: "/stats", action: () => navigate("/stats") },
+    { icon: Map, label: "التقدم", path: "/progress", action: () => navigate("/progress") },
     { icon: null, label: "إضافة", path: null, action: onAddTask, isCenter: true },
+    { icon: BarChart3, label: "الإحصائيات", path: "/stats", action: () => navigate("/stats") },
     { icon: Trophy, label: "الإنجازات", path: null, action: onOpenAchievements },
   ];
 
