@@ -215,6 +215,7 @@ export default function Index() {
         achievementCount={unlockedCount}
         hearts={hearts}
         maxHearts={maxHearts}
+        level={stats.level}
       />
 
       <main className="container mx-auto px-3 md:px-4 py-4 md:py-6">
