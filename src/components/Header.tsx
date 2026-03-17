@@ -19,6 +19,7 @@ interface HeaderProps {
   achievementCount?: number;
   hearts?: number;
   maxHearts?: number;
+  level?: number;
 }
 
 export function Header({ 
