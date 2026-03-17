@@ -34,9 +34,11 @@ export function Header({
   achievementCount = 0,
   hearts = 5,
   maxHearts = 5,
+  level = 1,
 }: HeaderProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const levelInfo = getLevelInfo(level);
 
   const getNotificationIcon = () => {
     if (!isNotificationSupported) return <BellOff className="w-5 h-5" />;
