@@ -229,6 +229,13 @@ export default function Index() {
           </div>
         </div>
 
+        {/* Smart Notification Banner */}
+        <SmartNotificationBanner
+          stats={stats}
+          tasks={tasks}
+          hearts={hearts}
+        />
+
         {/* Daily Progress Bar */}
         <DailyProgressBar
           completed={stats.completedToday}
