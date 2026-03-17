@@ -70,8 +70,16 @@ export function Header({
             </div>
           </div>
 
-          {/* Hearts */}
-          <div className="hidden md:flex items-center">
+          {/* Level Badge + Hearts */}
+          <div className="hidden md:flex items-center gap-3">
+            <button
+              onClick={() => navigate("/progress")}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 transition-all"
+              title="مسار التقدم"
+            >
+              <span className="text-base">{levelInfo.emoji}</span>
+              <span className="text-sm font-bold text-primary">{levelInfo.title}</span>
+            </button>
             <HeartsDisplay hearts={hearts} maxHearts={maxHearts} />
           </div>
 
