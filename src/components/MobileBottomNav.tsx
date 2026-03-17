@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, BarChart3, Trophy, Plus } from "lucide-react";
+import { Home, BarChart3, Trophy, Plus, Map } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
