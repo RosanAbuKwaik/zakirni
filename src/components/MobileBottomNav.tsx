@@ -14,8 +14,9 @@ export function MobileBottomNav({ onAddTask, onOpenAchievements }: MobileBottomN
 
   const navItems = [
     { icon: Home, label: "الرئيسية", path: "/", action: () => navigate("/") },
-    { icon: BarChart3, label: "الإحصائيات", path: "/stats", action: () => navigate("/stats") },
+    { icon: Map, label: "التقدم", path: "/progress", action: () => navigate("/progress") },
     { icon: null, label: "إضافة", path: null, action: onAddTask, isCenter: true },
+    { icon: BarChart3, label: "الإحصائيات", path: "/stats", action: () => navigate("/stats") },
     { icon: Trophy, label: "الإنجازات", path: null, action: onOpenAchievements },
   ];
 
