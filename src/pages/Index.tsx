@@ -60,6 +60,20 @@ export default function Index() {
   const [focusTask, setFocusTask] = useState<Task | null>(null);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
   const [xpGain, setXpGain] = useState<{ points: number; show: boolean }>({ points: 0, show: false });
+  const [showTour, setShowTour] = useState(false);
+
+  // Show guided tour on first visit
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("zakki_tour_completed");
+    if (!tourCompleted) {
+      setShowTour(true);
+    }
+  }, []);
+
+  const handleTourComplete = useCallback(() => {
+    setShowTour(false);
+    localStorage.setItem("zakki_tour_completed", "true");
+  }, []);
 
   // Refetch profile when task is completed
   useEffect(() => {
