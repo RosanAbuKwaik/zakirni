@@ -218,6 +218,7 @@ export default function Index() {
 
   return (
     <div className="min-h-screen pb-24 md:pb-8">
+      <GuidedTour isOpen={showTour} onComplete={handleTourComplete} />
       <Header 
         doNotDisturb={doNotDisturb} 
         onToggleDND={() => setDoNotDisturb(!doNotDisturb)}
