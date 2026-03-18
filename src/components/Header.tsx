@@ -126,6 +126,23 @@ export function Header({
               </Tooltip>
             )}
 
+            {/* Restart Tour */}
+            {onRestartTour && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={onRestartTour}
+                    className="p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
+                  >
+                    <HelpCircle className="w-5 h-5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>دليل الاستخدام</p>
+                </TooltipContent>
+              </Tooltip>
+            )}
+
             {/* Stats */}
             <button
               onClick={() => navigate("/stats")}
