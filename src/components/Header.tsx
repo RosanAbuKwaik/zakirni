@@ -1,4 +1,4 @@
-import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard, Trophy, Map } from "lucide-react";
+import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard, Trophy, Map, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +16,7 @@ interface HeaderProps {
   userName?: string | null;
   onOpenShortcuts?: () => void;
   onOpenAchievements?: () => void;
+  onRestartTour?: () => void;
   achievementCount?: number;
   hearts?: number;
   maxHearts?: number;
@@ -31,6 +32,7 @@ export function Header({
   userName,
   onOpenShortcuts,
   onOpenAchievements,
+  onRestartTour,
   achievementCount = 0,
   hearts = 5,
   maxHearts = 5,
@@ -120,6 +122,23 @@ export function Header({
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>اختصارات لوحة المفاتيح <kbd className="ml-1 text-xs opacity-70">Shift+?</kbd></p>
+                </TooltipContent>
+              </Tooltip>
+            )}
+
+            {/* Restart Tour */}
+            {onRestartTour && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={onRestartTour}
+                    className="p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
+                  >
+                    <HelpCircle className="w-5 h-5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>دليل الاستخدام</p>
                 </TooltipContent>
               </Tooltip>
             )}

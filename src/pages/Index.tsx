@@ -228,6 +228,7 @@ export default function Index() {
         userName={profile?.displayName}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
         onOpenAchievements={() => setIsAchievementsOpen(true)}
+        onRestartTour={() => { localStorage.removeItem("zakki_tour_completed"); setShowTour(true); }}
         achievementCount={unlockedCount}
         hearts={hearts}
         maxHearts={maxHearts}
