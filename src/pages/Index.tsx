@@ -23,6 +23,7 @@ import { HeartsDisplay } from "@/components/HeartsDisplay";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { XPGainAnimation } from "@/components/XPGainAnimation";
 import { SmartNotificationBanner } from "@/components/SmartNotificationBanner";
+import { GuidedTour } from "@/components/GuidedTour";
 import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
