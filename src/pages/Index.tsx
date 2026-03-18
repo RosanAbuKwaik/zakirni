@@ -23,6 +23,7 @@ import { HeartsDisplay } from "@/components/HeartsDisplay";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { XPGainAnimation } from "@/components/XPGainAnimation";
 import { SmartNotificationBanner } from "@/components/SmartNotificationBanner";
+import { GuidedTour } from "@/components/GuidedTour";
 import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
@@ -59,6 +60,20 @@ export default function Index() {
   const [focusTask, setFocusTask] = useState<Task | null>(null);
   const [doNotDisturb, setDoNotDisturb] = useState(false);
   const [xpGain, setXpGain] = useState<{ points: number; show: boolean }>({ points: 0, show: false });
+  const [showTour, setShowTour] = useState(false);
+
+  // Show guided tour on first visit
+  useEffect(() => {
+    const tourCompleted = localStorage.getItem("zakki_tour_completed");
+    if (!tourCompleted) {
+      setShowTour(true);
+    }
+  }, []);
+
+  const handleTourComplete = useCallback(() => {
+    setShowTour(false);
+    localStorage.setItem("zakki_tour_completed", "true");
+  }, []);
 
   // Refetch profile when task is completed
   useEffect(() => {
@@ -203,6 +218,7 @@ export default function Index() {
 
   return (
     <div className="min-h-screen pb-24 md:pb-8">
+      <GuidedTour isOpen={showTour} onComplete={handleTourComplete} />
       <Header 
         doNotDisturb={doNotDisturb} 
         onToggleDND={() => setDoNotDisturb(!doNotDisturb)}
