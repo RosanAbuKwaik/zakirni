@@ -16,6 +16,7 @@ interface HeaderProps {
   userName?: string | null;
   onOpenShortcuts?: () => void;
   onOpenAchievements?: () => void;
+  onRestartTour?: () => void;
   achievementCount?: number;
   hearts?: number;
   maxHearts?: number;
