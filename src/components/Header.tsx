@@ -32,6 +32,7 @@ export function Header({
   userName,
   onOpenShortcuts,
   onOpenAchievements,
+  onRestartTour,
   achievementCount = 0,
   hearts = 5,
   maxHearts = 5,
