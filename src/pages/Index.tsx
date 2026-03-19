@@ -289,6 +289,18 @@ export default function Index() {
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
 
+            {/* Duo Panel */}
+            <DuoPanel
+              partnership={partnership}
+              partnerProfile={partnerProfile}
+              partnerTasks={partnerTasks}
+              myStats={stats}
+              hasPartner={hasPartner}
+              onCreateInvite={createInvite}
+              onJoinPartnership={joinPartnership}
+              onLeavePartnership={leavePartnership}
+            />
+
             {/* Custom Rewards */}
             <RewardsSection
               rewards={rewards}
