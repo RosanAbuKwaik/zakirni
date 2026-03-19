@@ -34,6 +34,8 @@ import { RewardsSection } from "@/components/RewardsSection";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
+import { useDuo } from "@/hooks/use-duo";
+import { DuoPanel } from "@/components/DuoPanel";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
