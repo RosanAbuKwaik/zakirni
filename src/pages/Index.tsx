@@ -24,7 +24,7 @@ import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { XPGainAnimation } from "@/components/XPGainAnimation";
 import { SmartNotificationBanner } from "@/components/SmartNotificationBanner";
 import { GuidedTour } from "@/components/GuidedTour";
-import { Flame, Star, Clock, BarChart3, Loader2, ListPlus } from "lucide-react";
+import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, Users } from "lucide-react";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { useAchievements } from "@/hooks/use-achievements";
@@ -34,6 +34,8 @@ import { RewardsSection } from "@/components/RewardsSection";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/use-tasks";
 import { useProfile } from "@/hooks/use-profile";
+import { useDuo } from "@/hooks/use-duo";
+import { DuoPanel } from "@/components/DuoPanel";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,6 +53,7 @@ export default function Index() {
   const isMobile = useIsMobile();
   const { tasks, loading: tasksLoading, addTask, updateTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
+  const { partnership, partnerProfile, partnerTasks, hasPartner, createInvite, joinPartnership, leavePartnership } = useDuo();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
@@ -286,6 +289,18 @@ export default function Index() {
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
 
+            {/* Duo Panel */}
+            <DuoPanel
+              partnership={partnership}
+              partnerProfile={partnerProfile}
+              partnerTasks={partnerTasks}
+              myStats={stats}
+              hasPartner={hasPartner}
+              onCreateInvite={createInvite}
+              onJoinPartnership={joinPartnership}
+              onLeavePartnership={leavePartnership}
+            />
+
             {/* Custom Rewards */}
             <RewardsSection
               rewards={rewards}
@@ -358,6 +373,20 @@ export default function Index() {
 
               {/* Mobile Daily Challenge (compact) */}
               <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
+              
+              {/* Mobile Duo Panel */}
+              <div className="mt-3">
+                <DuoPanel
+                  partnership={partnership}
+                  partnerProfile={partnerProfile}
+                  partnerTasks={partnerTasks}
+                  myStats={stats}
+                  hasPartner={hasPartner}
+                  onCreateInvite={createInvite}
+                  onJoinPartnership={joinPartnership}
+                  onLeavePartnership={leavePartnership}
+                />
+              </div>
             </div>
           )}
 

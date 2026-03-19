@@ -104,6 +104,36 @@ export type Database = {
         }
         Relationships: []
       }
+      duo_partnerships: {
+        Row: {
+          created_at: string
+          id: string
+          invite_code: string
+          status: string
+          updated_at: string
+          user_1: string
+          user_2: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          invite_code?: string
+          status?: string
+          updated_at?: string
+          user_1: string
+          user_2?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invite_code?: string
+          status?: string
+          updated_at?: string
+          user_1?: string
+          user_2?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -154,6 +184,7 @@ export type Database = {
       }
       tasks: {
         Row: {
+          assigned_to: string | null
           completed: boolean | null
           created_at: string
           description: string | null
@@ -168,6 +199,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          assigned_to?: string | null
           completed?: boolean | null
           created_at?: string
           description?: string | null
@@ -182,6 +214,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          assigned_to?: string | null
           completed?: boolean | null
           created_at?: string
           description?: string | null
@@ -202,7 +235,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      are_partners: {
+        Args: { _user_id_1: string; _user_id_2: string }
+        Returns: boolean
+      }
+      get_partner_id: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
