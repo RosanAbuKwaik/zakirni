@@ -91,6 +91,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }
       priority,
       dueTime: dueTime || undefined,
       recurrence: recurrence || undefined,
+      assignToPartner: hasPartner ? assignToPartner : undefined,
     });
     
     setTitle("");
@@ -98,6 +99,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }
     setPriority("important");
     setDueTime("");
     setRecurrence(null);
+    setAssignToPartner(false);
     onClose();
   };
 
