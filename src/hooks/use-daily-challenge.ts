@@ -8,7 +8,8 @@ interface ChallengeDefinition {
   title: string;
   description: string;
   icon: string;
-  check: (tasks: Task[], completedToday: number) => { current: number; target: number };
+  isDuo?: boolean;
+  check: (tasks: Task[], completedToday: number, partnerCompletedToday?: number) => { current: number; target: number };
 }
 
 const CHALLENGES: ChallengeDefinition[] = [
@@ -71,21 +72,70 @@ const CHALLENGES: ChallengeDefinition[] = [
   },
 ];
 
-function getTodayChallenge(): ChallengeDefinition {
+const DUO_CHALLENGES: ChallengeDefinition[] = [
+  {
+    type: "duo_complete_6",
+    title: "قوة الفريق",
+    description: "أكملا معاً 6 مهام اليوم",
+    icon: "🤝",
+    isDuo: true,
+    check: (_tasks, completedToday, partnerCompletedToday = 0) => ({
+      current: completedToday + partnerCompletedToday,
+      target: 6,
+    }),
+  },
+  {
+    type: "duo_both_complete_3",
+    title: "توازن مثالي",
+    description: "كل شريك يكمل 3 مهام على الأقل",
+    icon: "⚖️",
+    isDuo: true,
+    check: (_tasks, completedToday, partnerCompletedToday = 0) => ({
+      current: Math.min(completedToday, partnerCompletedToday),
+      target: 3,
+    }),
+  },
+  {
+    type: "duo_complete_10",
+    title: "ماراثون الإنجاز",
+    description: "أكملا معاً 10 مهام اليوم",
+    icon: "🏆",
+    isDuo: true,
+    check: (_tasks, completedToday, partnerCompletedToday = 0) => ({
+      current: completedToday + partnerCompletedToday,
+      target: 10,
+    }),
+  },
+];
+
+function getTodayChallenge(hasDuo: boolean): ChallengeDefinition {
   const today = new Date();
   const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
   const index = seed % CHALLENGES.length;
   return CHALLENGES[index];
 }
 
-export function useDailyChallenge(tasks: Task[], completedToday: number) {
+function getTodayDuoChallenge(): ChallengeDefinition {
+  const today = new Date();
+  const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  const index = seed % DUO_CHALLENGES.length;
+  return DUO_CHALLENGES[index];
+}
+
+export function useDailyChallenge(tasks: Task[], completedToday: number, partnerCompletedToday?: number, hasPartner?: boolean) {
   const { user } = useAuth();
   const [completed, setCompleted] = useState(false);
   const [justCompleted, setJustCompleted] = useState(false);
+  const [duoCompleted, setDuoCompleted] = useState(false);
+  const [duoJustCompleted, setDuoJustCompleted] = useState(false);
 
-  const challenge = getTodayChallenge();
+  const challenge = getTodayChallenge(!!hasPartner);
   const progress = challenge.check(tasks, completedToday);
   const isComplete = progress.current >= progress.target;
+
+  const duoChallenge = hasPartner ? getTodayDuoChallenge() : null;
+  const duoProgress = duoChallenge ? duoChallenge.check(tasks, completedToday, partnerCompletedToday) : null;
+  const isDuoComplete = duoProgress ? duoProgress.current >= duoProgress.target : false;
 
   // Fetch today's challenge status
   const fetchChallengeStatus = useCallback(async () => {
@@ -96,24 +146,29 @@ export function useDailyChallenge(tasks: Task[], completedToday: number) {
     try {
       const { data } = await supabase
         .from("daily_challenges")
-        .select("completed")
+        .select("completed, challenge_type")
         .eq("user_id", user.id)
-        .eq("challenge_date", today)
-        .maybeSingle();
+        .eq("challenge_date", today);
 
       if (data) {
-        setCompleted(data.completed);
+        const soloRecord = data.find(d => d.challenge_type === challenge.type);
+        if (soloRecord) setCompleted(soloRecord.completed);
+
+        if (duoChallenge) {
+          const duoRecord = data.find(d => d.challenge_type === duoChallenge.type);
+          if (duoRecord) setDuoCompleted(duoRecord.completed);
+        }
       }
     } catch (error) {
       console.error("Error fetching challenge:", error);
     }
-  }, [user]);
+  }, [user, challenge.type, duoChallenge?.type]);
 
   useEffect(() => {
     fetchChallengeStatus();
   }, [fetchChallengeStatus]);
 
-  // Complete challenge when conditions met
+  // Complete solo challenge
   useEffect(() => {
     if (!user || !isComplete || completed) return;
 
@@ -121,7 +176,6 @@ export function useDailyChallenge(tasks: Task[], completedToday: number) {
       const today = new Date().toISOString().split("T")[0];
 
       try {
-        // Upsert the challenge record
         const { error } = await supabase.from("daily_challenges").upsert(
           {
             user_id: user.id,
@@ -135,7 +189,6 @@ export function useDailyChallenge(tasks: Task[], completedToday: number) {
 
         if (error) throw error;
 
-        // Award bonus points
         const { data: profile } = await supabase
           .from("profiles")
           .select("total_points, level")
@@ -162,8 +215,56 @@ export function useDailyChallenge(tasks: Task[], completedToday: number) {
     completeChallenge();
   }, [user, isComplete, completed, challenge.type]);
 
+  // Complete duo challenge (bonus 75 points)
+  useEffect(() => {
+    if (!user || !isDuoComplete || duoCompleted || !duoChallenge) return;
+
+    const completeDuoChallenge = async () => {
+      const today = new Date().toISOString().split("T")[0];
+
+      try {
+        const { error } = await supabase.from("daily_challenges").insert({
+          user_id: user.id,
+          challenge_type: duoChallenge.type,
+          challenge_date: today,
+          completed: true,
+          bonus_points: 75,
+        });
+
+        if (error) throw error;
+
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("total_points, level")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (profile) {
+          const newPoints = (profile.total_points ?? 0) + 75;
+          const newLevel = Math.floor(newPoints / 100) + 1;
+
+          await supabase
+            .from("profiles")
+            .update({ total_points: newPoints, level: newLevel })
+            .eq("user_id", user.id);
+        }
+
+        setDuoCompleted(true);
+        setDuoJustCompleted(true);
+      } catch (error) {
+        console.error("Error completing duo challenge:", error);
+      }
+    };
+
+    completeDuoChallenge();
+  }, [user, isDuoComplete, duoCompleted, duoChallenge]);
+
   const dismissCompletion = useCallback(() => {
     setJustCompleted(false);
+  }, []);
+
+  const dismissDuoCompletion = useCallback(() => {
+    setDuoJustCompleted(false);
   }, []);
 
   // Time remaining
@@ -182,8 +283,18 @@ export function useDailyChallenge(tasks: Task[], completedToday: number) {
       target: progress.target,
       completed: completed || isComplete,
     },
+    duoChallenge: duoChallenge && duoProgress
+      ? {
+          ...duoChallenge,
+          progress: duoProgress.current,
+          target: duoProgress.target,
+          completed: duoCompleted || isDuoComplete,
+        }
+      : null,
     justCompleted,
+    duoJustCompleted,
     dismissCompletion,
+    dismissDuoCompletion,
     timeLeft: { hours: hoursLeft, minutes: minutesLeft },
   };
 }
