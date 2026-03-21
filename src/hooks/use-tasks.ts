@@ -63,6 +63,7 @@ export function useTasks() {
     priority: TaskPriority;
     dueTime?: string;
     recurrence?: TaskRecurrence;
+    assignToPartner?: boolean;
   }) => {
     if (!user) return;
 
