@@ -33,12 +33,13 @@ const priorities: { value: TaskPriority; label: string; icon: React.ReactNode; c
   { value: "later", label: "لاحقاً", icon: <Clock className="w-5 h-5" />, color: "bg-later text-later-foreground" },
 ];
 
-export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
+export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }: AddTaskModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("important");
   const [dueTime, setDueTime] = useState("");
   const [recurrence, setRecurrence] = useState<TaskRecurrence>(null);
+  const [assignToPartner, setAssignToPartner] = useState(false);
   const [activeField, setActiveField] = useState<"title" | "description">("title");
 
   const {
