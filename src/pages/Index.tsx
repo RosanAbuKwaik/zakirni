@@ -512,6 +512,8 @@ export default function Index() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAdd={handleAddTask}
+        hasPartner={hasPartner}
+        partnerName={partnerProfile?.displayName}
       />
       
       <EditTaskModal
