@@ -376,6 +376,9 @@ export default function Index() {
 
               {/* Mobile Daily Challenge (compact) */}
               <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
+              {duoChallenge && (
+                <DailyChallenge challenge={duoChallenge} timeLeft={timeLeft} isDuo />
+              )}
               
               {/* Mobile Duo Panel */}
               <div className="mt-3">
