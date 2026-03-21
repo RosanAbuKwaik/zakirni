@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Flame, Star, Clock, Plus, Repeat } from "lucide-react";
+import { X, Flame, Star, Clock, Plus, Repeat, Users } from "lucide-react";
 import { TaskPriority, TaskRecurrence } from "@/types/task";
 import { cn } from "@/lib/utils";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
@@ -14,7 +14,10 @@ interface AddTaskModalProps {
     priority: TaskPriority;
     dueTime?: string;
     recurrence?: TaskRecurrence;
+    assignToPartner?: boolean;
   }) => void;
+  hasPartner?: boolean;
+  partnerName?: string | null;
 }
 
 const recurrenceOptions: { value: TaskRecurrence; label: string }[] = [
