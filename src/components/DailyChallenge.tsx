@@ -76,7 +76,7 @@ export function DailyChallenge({ challenge, timeLeft, isDuo }: DailyChallengePro
       {!challenge.completed && (
         <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
           <Gift className="w-3 h-3 text-primary" />
-          <span>المكافأة: +50 نقطة</span>
+          <span>المكافأة: +{isDuo ? "75" : "50"} نقطة</span>
         </div>
       )}
     </motion.div>
