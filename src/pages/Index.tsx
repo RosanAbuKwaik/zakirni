@@ -288,6 +288,9 @@ export default function Index() {
             
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
+            {duoChallenge && (
+              <DailyChallenge challenge={duoChallenge} timeLeft={timeLeft} isDuo />
+            )}
 
             {/* Duo Panel */}
             <DuoPanel
