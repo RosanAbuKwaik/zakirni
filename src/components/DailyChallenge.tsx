@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Target, Clock, Gift, CheckCircle2 } from "lucide-react";
+import { Target, Clock, Gift, CheckCircle2, Users } from "lucide-react";
 
 interface DailyChallengeProps {
   challenge: {
@@ -11,9 +11,10 @@ interface DailyChallengeProps {
     completed: boolean;
   };
   timeLeft: { hours: number; minutes: number };
+  isDuo?: boolean;
 }
 
-export function DailyChallenge({ challenge, timeLeft }: DailyChallengeProps) {
+export function DailyChallenge({ challenge, timeLeft, isDuo }: DailyChallengeProps) {
   const percentage = Math.min(100, Math.round((challenge.progress / challenge.target) * 100));
 
   return (
