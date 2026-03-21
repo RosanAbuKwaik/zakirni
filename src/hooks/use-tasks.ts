@@ -63,10 +63,18 @@ export function useTasks() {
     priority: TaskPriority;
     dueTime?: string;
     recurrence?: TaskRecurrence;
+    assignToPartner?: boolean;
   }) => {
     if (!user) return;
 
     try {
+      // If assigning to partner, get partner ID
+      let assignedTo: string | null = null;
+      if (taskData.assignToPartner) {
+        const { data: partnerId } = await supabase.rpc("get_partner_id", { _user_id: user.id });
+        if (partnerId) assignedTo = partnerId;
+      }
+
       const { data, error } = await supabase
         .from("tasks")
         .insert({
@@ -77,6 +85,7 @@ export function useTasks() {
           due_time: taskData.dueTime,
           recurrence: taskData.recurrence || null,
           points: priorityPoints[taskData.priority],
+          assigned_to: assignedTo,
         })
         .select()
         .single();

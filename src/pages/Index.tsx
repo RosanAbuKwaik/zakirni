@@ -97,7 +97,7 @@ export default function Index() {
 
   // Achievements & Daily Challenge
   const { achievements, unlockedCount, totalCount, newlyUnlocked, dismissNewAchievement } = useAchievements(tasks, stats);
-  const { challenge, justCompleted, dismissCompletion, timeLeft } = useDailyChallenge(tasks, stats.completedToday);
+  const { challenge, duoChallenge, justCompleted, duoJustCompleted, dismissCompletion, dismissDuoCompletion, timeLeft } = useDailyChallenge(tasks, stats.completedToday, partnerProfile?.completedToday, hasPartner);
   const { rewards, addReward, claimReward, deleteReward } = useRewards();
 
   // Enable smart notifications
@@ -288,6 +288,9 @@ export default function Index() {
             
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
+            {duoChallenge && (
+              <DailyChallenge challenge={duoChallenge} timeLeft={timeLeft} isDuo />
+            )}
 
             {/* Duo Panel */}
             <DuoPanel
@@ -373,6 +376,9 @@ export default function Index() {
 
               {/* Mobile Daily Challenge (compact) */}
               <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
+              {duoChallenge && (
+                <DailyChallenge challenge={duoChallenge} timeLeft={timeLeft} isDuo />
+              )}
               
               {/* Mobile Duo Panel */}
               <div className="mt-3">
@@ -512,6 +518,8 @@ export default function Index() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAdd={handleAddTask}
+        hasPartner={hasPartner}
+        partnerName={partnerProfile?.displayName}
       />
       
       <EditTaskModal

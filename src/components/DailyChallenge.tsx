@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Target, Clock, Gift, CheckCircle2 } from "lucide-react";
+import { Target, Clock, Gift, CheckCircle2, Users } from "lucide-react";
 
 interface DailyChallengeProps {
   challenge: {
@@ -11,9 +11,10 @@ interface DailyChallengeProps {
     completed: boolean;
   };
   timeLeft: { hours: number; minutes: number };
+  isDuo?: boolean;
 }
 
-export function DailyChallenge({ challenge, timeLeft }: DailyChallengeProps) {
+export function DailyChallenge({ challenge, timeLeft, isDuo }: DailyChallengeProps) {
   const percentage = Math.min(100, Math.round((challenge.progress / challenge.target) * 100));
 
   return (
@@ -32,8 +33,8 @@ export function DailyChallenge({ challenge, timeLeft }: DailyChallengeProps) {
           <span className="text-xl">{challenge.icon}</span>
           <div>
             <h3 className="font-bold text-sm flex items-center gap-1">
-              <Target className="w-4 h-4 text-primary" />
-              تحدي اليوم
+              {isDuo ? <Users className="w-4 h-4 text-primary" /> : <Target className="w-4 h-4 text-primary" />}
+              {isDuo ? "تحدي الفريق" : "تحدي اليوم"}
             </h3>
             <p className="text-xs text-muted-foreground">{challenge.description}</p>
           </div>
@@ -75,7 +76,7 @@ export function DailyChallenge({ challenge, timeLeft }: DailyChallengeProps) {
       {!challenge.completed && (
         <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
           <Gift className="w-3 h-3 text-primary" />
-          <span>المكافأة: +50 نقطة</span>
+          <span>المكافأة: +{isDuo ? "75" : "50"} نقطة</span>
         </div>
       )}
     </motion.div>

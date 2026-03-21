@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Flame, Star, Clock, Plus, Repeat } from "lucide-react";
+import { X, Flame, Star, Clock, Plus, Repeat, Users } from "lucide-react";
 import { TaskPriority, TaskRecurrence } from "@/types/task";
 import { cn } from "@/lib/utils";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
@@ -14,7 +14,10 @@ interface AddTaskModalProps {
     priority: TaskPriority;
     dueTime?: string;
     recurrence?: TaskRecurrence;
+    assignToPartner?: boolean;
   }) => void;
+  hasPartner?: boolean;
+  partnerName?: string | null;
 }
 
 const recurrenceOptions: { value: TaskRecurrence; label: string }[] = [
@@ -30,12 +33,13 @@ const priorities: { value: TaskPriority; label: string; icon: React.ReactNode; c
   { value: "later", label: "لاحقاً", icon: <Clock className="w-5 h-5" />, color: "bg-later text-later-foreground" },
 ];
 
-export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
+export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }: AddTaskModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("important");
   const [dueTime, setDueTime] = useState("");
   const [recurrence, setRecurrence] = useState<TaskRecurrence>(null);
+  const [assignToPartner, setAssignToPartner] = useState(false);
   const [activeField, setActiveField] = useState<"title" | "description">("title");
 
   const {
@@ -87,6 +91,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       priority,
       dueTime: dueTime || undefined,
       recurrence: recurrence || undefined,
+      assignToPartner: hasPartner ? assignToPartner : undefined,
     });
     
     setTitle("");
@@ -94,6 +99,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     setPriority("important");
     setDueTime("");
     setRecurrence(null);
+    setAssignToPartner(false);
     onClose();
   };
 
@@ -232,6 +238,27 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               ))}
             </div>
           </div>
+
+          {/* Assign to Partner */}
+          {hasPartner && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setAssignToPartner(!assignToPartner)}
+                className={cn(
+                  "w-full flex items-center justify-center gap-2 py-3 rounded-xl font-medium transition-all",
+                  assignToPartner
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted hover:bg-muted/80 text-muted-foreground"
+                )}
+              >
+                <Users className="w-5 h-5" />
+                {assignToPartner
+                  ? `سيتم تعيينها لـ ${partnerName || "الشريك"}`
+                  : `تعيين لـ ${partnerName || "الشريك"}`}
+              </button>
+            </div>
+          )}
 
           {/* Submit */}
           <button
