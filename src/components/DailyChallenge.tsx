@@ -33,8 +33,8 @@ export function DailyChallenge({ challenge, timeLeft, isDuo }: DailyChallengePro
           <span className="text-xl">{challenge.icon}</span>
           <div>
             <h3 className="font-bold text-sm flex items-center gap-1">
-              <Target className="w-4 h-4 text-primary" />
-              تحدي اليوم
+              {isDuo ? <Users className="w-4 h-4 text-primary" /> : <Target className="w-4 h-4 text-primary" />}
+              {isDuo ? "تحدي الفريق" : "تحدي اليوم"}
             </h3>
             <p className="text-xs text-muted-foreground">{challenge.description}</p>
           </div>
