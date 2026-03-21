@@ -239,6 +239,27 @@ export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }
             </div>
           </div>
 
+          {/* Assign to Partner */}
+          {hasPartner && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setAssignToPartner(!assignToPartner)}
+                className={cn(
+                  "w-full flex items-center justify-center gap-2 py-3 rounded-xl font-medium transition-all",
+                  assignToPartner
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted hover:bg-muted/80 text-muted-foreground"
+                )}
+              >
+                <Users className="w-5 h-5" />
+                {assignToPartner
+                  ? `سيتم تعيينها لـ ${partnerName || "الشريك"}`
+                  : `تعيين لـ ${partnerName || "الشريك"}`}
+              </button>
+            </div>
+          )}
+
           {/* Submit */}
           <button
             type="submit"
