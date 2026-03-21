@@ -97,7 +97,7 @@ export default function Index() {
 
   // Achievements & Daily Challenge
   const { achievements, unlockedCount, totalCount, newlyUnlocked, dismissNewAchievement } = useAchievements(tasks, stats);
-  const { challenge, justCompleted, dismissCompletion, timeLeft } = useDailyChallenge(tasks, stats.completedToday);
+  const { challenge, duoChallenge, justCompleted, duoJustCompleted, dismissCompletion, dismissDuoCompletion, timeLeft } = useDailyChallenge(tasks, stats.completedToday, partnerProfile?.completedToday, hasPartner);
   const { rewards, addReward, claimReward, deleteReward } = useRewards();
 
   // Enable smart notifications
