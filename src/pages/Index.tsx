@@ -429,6 +429,18 @@ export default function Index() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        className="h-7 px-2 text-destructive hover:text-destructive/80"
+                        onClick={async () => {
+                          await supabase.from("tasks").update({ assigned_to: null }).eq("id", task.id);
+                          refetchAssigned();
+                          toast.info("تم رفض المهمة وإرجاعها للشريك");
+                        }}
+                      >
+                        ✕ رفض
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         className="h-7 px-2 text-success hover:text-success/80"
                         onClick={async () => {
                           await supabase.from("tasks").update({ completed: true }).eq("id", task.id);
