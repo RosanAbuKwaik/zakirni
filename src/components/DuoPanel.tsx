@@ -214,6 +214,17 @@ export function DuoPanel({
         )}
       </div>
 
+      {/* Duo Stats Link */}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => navigate("/duo-stats")}
+        className="w-full mb-3 gap-2"
+      >
+        <BarChart3 className="w-4 h-4" />
+        إحصائيات Duo المشتركة
+      </Button>
+
       {/* Partner tasks toggle */}
       <button
         onClick={() => setShowPartnerTasks(!showPartnerTasks)}
