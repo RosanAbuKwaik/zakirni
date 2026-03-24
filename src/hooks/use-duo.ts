@@ -259,8 +259,18 @@ export function useDuo() {
         { event: "UPDATE", schema: "public", table: "tasks" },
         (payload) => {
           const updated = payload.new as any;
+          const old = payload.old as any;
+          // Task was rejected (assigned_to cleared)
+          if (old.assigned_to && !updated.assigned_to && updated.user_id === user.id) {
+            toast.info(`↩️ شريكك رفض المهمة: "${updated.title}"`, { duration: 5000 });
+          }
           if (updated.assigned_to === user.id) {
             fetchAssignedToMe();
+          }
+          // Refresh partner data
+          if (partnership?.status === "active") {
+            const partnerId = partnership.user_1 === user.id ? partnership.user_2 : partnership.user_1;
+            if (partnerId) fetchPartnerData(partnerId);
           }
         }
       )
