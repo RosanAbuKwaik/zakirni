@@ -152,6 +152,8 @@ export default function Index() {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
+    recurrence?: any;
+    assignToPartner?: boolean;
   }) => {
     await addTask(taskData);
   };
