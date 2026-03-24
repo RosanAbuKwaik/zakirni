@@ -92,6 +92,14 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/duo-stats"
+              element={
+                <ProtectedRoute>
+                  <DuoStats />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/install" element={<Install />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
