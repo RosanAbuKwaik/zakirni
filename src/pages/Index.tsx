@@ -152,6 +152,8 @@ export default function Index() {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
+    recurrence?: any;
+    assignToPartner?: boolean;
   }) => {
     await addTask(taskData);
   };
@@ -424,6 +426,18 @@ export default function Index() {
                       />
                       <span className="flex-1 truncate font-medium">{task.title}</span>
                       <span className="text-xs text-muted-foreground">+{task.points}</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-destructive hover:text-destructive/80"
+                        onClick={async () => {
+                          await supabase.from("tasks").update({ assigned_to: null }).eq("id", task.id);
+                          refetchAssigned();
+                          toast.info("تم رفض المهمة وإرجاعها للشريك");
+                        }}
+                      >
+                        ✕ رفض
+                      </Button>
                       <Button
                         size="sm"
                         variant="ghost"

@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Copy, LogOut, Trophy, Flame, Zap, ChevronDown, ChevronUp, UserPlus } from "lucide-react";
+import { Users, Copy, LogOut, Trophy, Flame, Zap, ChevronDown, ChevronUp, UserPlus, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DuoPartnership, PartnerProfile, PartnerTask } from "@/hooks/use-duo";
@@ -28,6 +29,7 @@ export function DuoPanel({
   onJoinPartnership,
   onLeavePartnership,
 }: DuoPanelProps) {
+  const navigate = useNavigate();
   const [inviteCode, setInviteCode] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [isCreating, setIsCreating] = useState(false);
@@ -211,6 +213,17 @@ export function DuoPanel({
           </span>
         )}
       </div>
+
+      {/* Duo Stats Link */}
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => navigate("/duo-stats")}
+        className="w-full mb-3 gap-2"
+      >
+        <BarChart3 className="w-4 h-4" />
+        إحصائيات Duo المشتركة
+      </Button>
 
       {/* Partner tasks toggle */}
       <button
