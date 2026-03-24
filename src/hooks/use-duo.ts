@@ -201,6 +201,26 @@ export function useDuo() {
     }
   };
 
+  const [assignedToMe, setAssignedToMe] = useState<PartnerTask[]>([]);
+
+  const fetchAssignedToMe = useCallback(async () => {
+    if (!user) {
+      setAssignedToMe([]);
+      return;
+    }
+    try {
+      const { data } = await supabase
+        .from("tasks")
+        .select("id, title, priority, completed, assigned_to, user_id, points")
+        .eq("assigned_to", user.id)
+        .eq("completed", false)
+        .order("created_at", { ascending: false });
+      if (data) setAssignedToMe(data as PartnerTask[]);
+    } catch (error) {
+      console.error("Error fetching assigned tasks:", error);
+    }
+  }, [user]);
+
   // Listen for realtime changes
   useEffect(() => {
     if (!user) return;
@@ -214,26 +234,59 @@ export function useDuo() {
           fetchPartnership();
         }
       )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "tasks" },
+        (payload) => {
+          const newTask = payload.new as any;
+          if (newTask.assigned_to === user.id && newTask.user_id !== user.id) {
+            toast.success(`📋 شريكك أسند لك مهمة جديدة: "${newTask.title}"`, {
+              duration: 5000,
+            });
+            fetchAssignedToMe();
+          }
+          // Refresh partner tasks if we're in a partnership
+          if (partnership?.status === "active") {
+            const partnerId = partnership.user_1 === user.id ? partnership.user_2 : partnership.user_1;
+            if (partnerId && newTask.user_id === partnerId) {
+              fetchPartnerData(partnerId);
+            }
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "tasks" },
+        (payload) => {
+          const updated = payload.new as any;
+          if (updated.assigned_to === user.id) {
+            fetchAssignedToMe();
+          }
+        }
+      )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, fetchPartnership]);
+  }, [user, fetchPartnership, fetchAssignedToMe, partnership]);
 
   useEffect(() => {
     fetchPartnership();
-  }, [fetchPartnership]);
+    fetchAssignedToMe();
+  }, [fetchPartnership, fetchAssignedToMe]);
 
   return {
     partnership,
     partnerProfile,
     partnerTasks,
+    assignedToMe,
     loading,
     createInvite,
     joinPartnership,
     leavePartnership,
     refetch: fetchPartnership,
+    refetchAssigned: fetchAssignedToMe,
     hasPartner: partnership?.status === "active",
   };
 }
