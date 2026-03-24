@@ -29,6 +29,7 @@ export function DuoPanel({
   onJoinPartnership,
   onLeavePartnership,
 }: DuoPanelProps) {
+  const navigate = useNavigate();
   const [inviteCode, setInviteCode] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [isCreating, setIsCreating] = useState(false);
