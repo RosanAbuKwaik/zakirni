@@ -53,7 +53,7 @@ export default function Index() {
   const isMobile = useIsMobile();
   const { tasks, loading: tasksLoading, addTask, updateTask, addMultipleTasks, completeTask, deleteTask } = useTasks();
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile();
-  const { partnership, partnerProfile, partnerTasks, hasPartner, createInvite, joinPartnership, leavePartnership } = useDuo();
+  const { partnership, partnerProfile, partnerTasks, assignedToMe, hasPartner, createInvite, joinPartnership, leavePartnership, refetchAssigned } = useDuo();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
