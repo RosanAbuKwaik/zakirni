@@ -398,6 +398,49 @@ export default function Index() {
 
           {/* Tasks Area */}
           <div className="lg:col-span-2 space-y-4 md:space-y-6">
+            {/* Tasks Assigned to Me by Partner */}
+            {assignedToMe.length > 0 && (
+              <section className="gradient-card rounded-2xl border border-accent/30 p-4 shadow-card">
+                <h2 className="text-base md:text-lg font-bold mb-2 md:mb-3 flex items-center gap-2 text-accent">
+                  <Users className="w-5 h-5" />
+                  مهام مُسندة إليك من شريكك ({assignedToMe.length})
+                </h2>
+                <div className="space-y-2">
+                  {assignedToMe.map((task) => (
+                    <div
+                      key={task.id}
+                      className="flex items-center gap-3 bg-muted/50 rounded-xl px-4 py-3 text-sm"
+                    >
+                      <div
+                        className={cn(
+                          "w-3 h-3 rounded-full shrink-0",
+                          task.priority === "urgent"
+                            ? "bg-urgent"
+                            : task.priority === "important"
+                            ? "bg-important"
+                            : "bg-later"
+                        )}
+                      />
+                      <span className="flex-1 truncate font-medium">{task.title}</span>
+                      <span className="text-xs text-muted-foreground">+{task.points}</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-success hover:text-success/80"
+                        onClick={async () => {
+                          await supabase.from("tasks").update({ completed: true }).eq("id", task.id);
+                          refetchAssigned();
+                          toast.success(`+${task.points} نقطة! أنجزت مهمة من شريكك 🎉`);
+                        }}
+                      >
+                        ✓ إنجاز
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {sortedTasks.length === 0 && completedTasks.length === 0 ? (
               <EmptyState onAddTask={() => setIsModalOpen(true)} />
             ) : (
