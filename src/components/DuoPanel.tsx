@@ -27,6 +27,7 @@ export function DuoPanel({
   partnerTasks,
   myStats,
   hasPartner,
+  partnerId,
   onCreateInvite,
   onJoinPartnership,
   onLeavePartnership,
