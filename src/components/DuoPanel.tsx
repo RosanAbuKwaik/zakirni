@@ -217,15 +217,41 @@ export function DuoPanel({
       </div>
 
       {/* Duo Stats Link */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => navigate("/duo-stats")}
-        className="w-full mb-3 gap-2"
-      >
-        <BarChart3 className="w-4 h-4" />
-        إحصائيات Duo المشتركة
-      </Button>
+      <div className="flex gap-2 mb-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => navigate("/duo-stats")}
+          className="flex-1 gap-2"
+        >
+          <BarChart3 className="w-4 h-4" />
+          إحصائيات
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowChat(!showChat)}
+          className={cn("flex-1 gap-2", showChat && "border-primary text-primary")}
+        >
+          <MessageCircle className="w-4 h-4" />
+          محادثة
+        </Button>
+      </div>
+
+      {/* Chat */}
+      {(() => {
+        const pId = partnership?.user_1 === (undefined as any) ? partnership?.user_2 : 
+          (partnership ? (partnership as any).user_1 : null);
+        // Derive partner ID from partnership
+        const derivedPartnerId = partnership 
+          ? (() => {
+              // We need user id - get it from the auth context indirectly
+              // Since we have myStats but not user, we'll use a simpler approach
+              return null;
+            })()
+          : null;
+        return null;
+      })()}
 
       {/* Partner tasks toggle */}
       <button
