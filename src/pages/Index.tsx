@@ -392,6 +392,7 @@ export default function Index() {
                   partnerTasks={partnerTasks}
                   myStats={stats}
                   hasPartner={hasPartner}
+                  partnerId={partnership ? (partnership.user_1 === user?.id ? partnership.user_2 : partnership.user_1) : null}
                   onCreateInvite={createInvite}
                   onJoinPartnership={joinPartnership}
                   onLeavePartnership={leavePartnership}
