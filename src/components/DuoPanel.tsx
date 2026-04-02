@@ -240,20 +240,14 @@ export function DuoPanel({
         </Button>
       </div>
 
-      {/* Chat */}
-      {(() => {
-        const pId = partnership?.user_1 === (undefined as any) ? partnership?.user_2 : 
-          (partnership ? (partnership as any).user_1 : null);
-        // Derive partner ID from partnership
-        const derivedPartnerId = partnership 
-          ? (() => {
-              // We need user id - get it from the auth context indirectly
-              // Since we have myStats but not user, we'll use a simpler approach
-              return null;
-            })()
-          : null;
-        return null;
-      })()}
+      {partnerId && (
+        <DuoChat
+          isOpen={showChat}
+          onClose={() => setShowChat(false)}
+          partnerId={partnerId}
+          partnerName={partnerProfile?.displayName || "الشريك"}
+        />
+      )}
 
       {/* Partner tasks toggle */}
       <button
