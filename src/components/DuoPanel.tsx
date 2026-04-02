@@ -37,6 +37,7 @@ export function DuoPanel({
   const [isJoining, setIsJoining] = useState(false);
   const [showPartnerTasks, setShowPartnerTasks] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
+  const [showChat, setShowChat] = useState(false);
 
   const handleCreateInvite = async () => {
     setIsCreating(true);
