@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Copy, LogOut, Trophy, Flame, Zap, ChevronDown, ChevronUp, UserPlus, BarChart3 } from "lucide-react";
+import { Users, Copy, LogOut, Trophy, Flame, Zap, ChevronDown, ChevronUp, UserPlus, BarChart3, MessageCircle } from "lucide-react";
+import { DuoChat } from "./DuoChat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DuoPartnership, PartnerProfile, PartnerTask } from "@/hooks/use-duo";
