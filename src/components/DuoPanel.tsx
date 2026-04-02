@@ -15,6 +15,7 @@ interface DuoPanelProps {
   partnerTasks: PartnerTask[];
   myStats: { totalPoints: number; completedToday: number; streak: number; level: number };
   hasPartner: boolean;
+  partnerId?: string | null;
   onCreateInvite: () => Promise<string | null>;
   onJoinPartnership: (code: string) => Promise<boolean>;
   onLeavePartnership: () => Promise<void>;
