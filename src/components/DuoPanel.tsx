@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Copy, LogOut, Trophy, Flame, Zap, ChevronDown, ChevronUp, UserPlus, BarChart3 } from "lucide-react";
+import { Users, Copy, LogOut, Trophy, Flame, Zap, ChevronDown, ChevronUp, UserPlus, BarChart3, MessageCircle } from "lucide-react";
+import { DuoChat } from "./DuoChat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DuoPartnership, PartnerProfile, PartnerTask } from "@/hooks/use-duo";
@@ -14,6 +15,7 @@ interface DuoPanelProps {
   partnerTasks: PartnerTask[];
   myStats: { totalPoints: number; completedToday: number; streak: number; level: number };
   hasPartner: boolean;
+  partnerId?: string | null;
   onCreateInvite: () => Promise<string | null>;
   onJoinPartnership: (code: string) => Promise<boolean>;
   onLeavePartnership: () => Promise<void>;
@@ -25,6 +27,7 @@ export function DuoPanel({
   partnerTasks,
   myStats,
   hasPartner,
+  partnerId,
   onCreateInvite,
   onJoinPartnership,
   onLeavePartnership,
@@ -36,6 +39,7 @@ export function DuoPanel({
   const [isJoining, setIsJoining] = useState(false);
   const [showPartnerTasks, setShowPartnerTasks] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
+  const [showChat, setShowChat] = useState(false);
 
   const handleCreateInvite = async () => {
     setIsCreating(true);
@@ -215,15 +219,35 @@ export function DuoPanel({
       </div>
 
       {/* Duo Stats Link */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => navigate("/duo-stats")}
-        className="w-full mb-3 gap-2"
-      >
-        <BarChart3 className="w-4 h-4" />
-        إحصائيات Duo المشتركة
-      </Button>
+      <div className="flex gap-2 mb-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => navigate("/duo-stats")}
+          className="flex-1 gap-2"
+        >
+          <BarChart3 className="w-4 h-4" />
+          إحصائيات
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowChat(!showChat)}
+          className={cn("flex-1 gap-2", showChat && "border-primary text-primary")}
+        >
+          <MessageCircle className="w-4 h-4" />
+          محادثة
+        </Button>
+      </div>
+
+      {partnerId && (
+        <DuoChat
+          isOpen={showChat}
+          onClose={() => setShowChat(false)}
+          partnerId={partnerId}
+          partnerName={partnerProfile?.displayName || "الشريك"}
+        />
+      )}
 
       {/* Partner tasks toggle */}
       <button
