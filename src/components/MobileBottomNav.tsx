@@ -1,7 +1,8 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, BarChart3, Trophy, Plus, Map } from "lucide-react";
+import { Home, BarChart3, Trophy, Plus, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useUnreadMessages } from "@/hooks/use-unread-messages";
 
 interface MobileBottomNavProps {
   onAddTask: () => void;
@@ -11,10 +12,11 @@ interface MobileBottomNavProps {
 export function MobileBottomNav({ onAddTask, onOpenAchievements }: MobileBottomNavProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { unreadCount } = useUnreadMessages();
 
   const navItems = [
     { icon: Home, label: "الرئيسية", path: "/", action: () => navigate("/") },
-    { icon: Map, label: "التقدم", path: "/progress", action: () => navigate("/progress") },
+    { icon: Users, label: "الأصدقاء", path: "/friends", action: () => navigate("/friends"), badge: unreadCount },
     { icon: null, label: "إضافة", path: null, action: onAddTask, isCenter: true },
     { icon: BarChart3, label: "الإحصائيات", path: "/stats", action: () => navigate("/stats") },
     { icon: Trophy, label: "الإنجازات", path: null, action: onOpenAchievements },
@@ -60,7 +62,14 @@ export function MobileBottomNav({ onAddTask, onOpenAchievements }: MobileBottomN
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
-                {item.icon && <item.icon className="w-5 h-5" />}
+                <div className="relative">
+                  {item.icon && <item.icon className="w-5 h-5" />}
+                  {(item as any).badge > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 bg-urgent text-urgent-foreground text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                      {(item as any).badge}
+                    </span>
+                  )}
+                </div>
                 <span className="text-[10px] mt-0.5 font-medium">{item.label}</span>
               </button>
             );
