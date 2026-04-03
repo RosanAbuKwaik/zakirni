@@ -22,9 +22,12 @@ interface DuoChatProps {
   onClose: () => void;
   partnerId: string;
   partnerName: string;
+  fullPage?: boolean;
 }
 
-export function DuoChat({ isOpen, onClose, partnerId, partnerName }: DuoChatProps) {
+const QUICK_EMOJIS = ["👍", "🔥", "💪", "🎉", "❤️", "😂"];
+
+export function DuoChat({ isOpen, onClose, partnerId, partnerName, fullPage }: DuoChatProps) {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
@@ -76,7 +79,6 @@ export function DuoChat({ isOpen, onClose, partnerId, partnerName }: DuoChatProp
             (msg.sender_id === partnerId && msg.receiver_id === user.id)
           ) {
             setMessages((prev) => [...prev, msg]);
-            // Auto-mark as read if it's from partner
             if (msg.sender_id === partnerId) {
               supabase
                 .from("duo_messages")
@@ -108,26 +110,96 @@ export function DuoChat({ isOpen, onClose, partnerId, partnerName }: DuoChatProp
     }
   }, [isOpen]);
 
-  const handleSend = async () => {
-    if (!newMessage.trim() || !user || sending) return;
-    const text = newMessage.trim();
-    if (text.length > 500) return;
+  const handleSend = async (text?: string) => {
+    const msgText = (text || newMessage).trim();
+    if (!msgText || !user || sending) return;
+    if (msgText.length > 500) return;
 
     setSending(true);
-    setNewMessage("");
+    if (!text) setNewMessage("");
 
     const { error } = await supabase.from("duo_messages").insert({
       sender_id: user.id,
       receiver_id: partnerId,
-      message: text,
+      message: msgText,
     });
 
-    if (error) {
-      setNewMessage(text);
+    if (error && !text) {
+      setNewMessage(msgText);
     }
     setSending(false);
   };
 
+  // Full page mode - always visible, no animation wrapper
+  if (fullPage) {
+    return (
+      <div className="border border-border rounded-2xl bg-background/80 backdrop-blur-sm overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/50">
+          <span className="text-sm font-medium">💬 محادثة مع {partnerName}</span>
+        </div>
+
+        {/* Messages */}
+        <div ref={scrollRef} className="h-80 overflow-y-auto p-3 space-y-2">
+          {messages.length === 0 && (
+            <p className="text-xs text-muted-foreground text-center py-12">
+              ابدأ المحادثة مع شريكك! 👋
+            </p>
+          )}
+          {messages.map((msg) => {
+            const isMine = msg.sender_id === user?.id;
+            return (
+              <div key={msg.id} className={cn("flex", isMine ? "justify-start" : "justify-end")}>
+                <div className={cn(
+                  "max-w-[75%] rounded-2xl px-3 py-2 text-xs",
+                  isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-muted text-foreground rounded-bl-sm"
+                )}>
+                  <p className="break-words">{msg.message}</p>
+                  <p className={cn("text-[9px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
+                    {format(new Date(msg.created_at), "h:mm a", { locale: ar })}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Quick Emoji */}
+        <div className="flex gap-1 px-3 py-2 border-t border-border/50">
+          {QUICK_EMOJIS.map(emoji => (
+            <button
+              key={emoji}
+              onClick={() => handleSend(emoji)}
+              className="text-lg hover:scale-125 transition-transform px-1"
+              disabled={sending}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+
+        {/* Input */}
+        <form
+          onSubmit={(e) => { e.preventDefault(); handleSend(); }}
+          className="flex gap-2 p-2 border-t border-border"
+        >
+          <input
+            ref={inputRef}
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            placeholder="اكتب رسالة..."
+            maxLength={500}
+            className="flex-1 px-3 py-2 rounded-xl bg-muted border border-border text-xs focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition-all"
+          />
+          <Button type="submit" size="sm" disabled={!newMessage.trim() || sending} className="h-8 w-8 p-0 rounded-xl">
+            <Send className="w-3 h-3" />
+          </Button>
+        </form>
+      </div>
+    );
+  }
+
+  // Inline mode (used in DuoPanel)
   return (
     <AnimatePresence>
       {isOpen && (
@@ -156,25 +228,13 @@ export function DuoChat({ isOpen, onClose, partnerId, partnerName }: DuoChatProp
               {messages.map((msg) => {
                 const isMine = msg.sender_id === user?.id;
                 return (
-                  <div
-                    key={msg.id}
-                    className={cn("flex", isMine ? "justify-start" : "justify-end")}
-                  >
-                    <div
-                      className={cn(
-                        "max-w-[75%] rounded-2xl px-3 py-2 text-xs",
-                        isMine
-                          ? "bg-primary text-primary-foreground rounded-br-sm"
-                          : "bg-muted text-foreground rounded-bl-sm"
-                      )}
-                    >
+                  <div key={msg.id} className={cn("flex", isMine ? "justify-start" : "justify-end")}>
+                    <div className={cn(
+                      "max-w-[75%] rounded-2xl px-3 py-2 text-xs",
+                      isMine ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-muted text-foreground rounded-bl-sm"
+                    )}>
                       <p className="break-words">{msg.message}</p>
-                      <p
-                        className={cn(
-                          "text-[9px] mt-1",
-                          isMine ? "text-primary-foreground/60" : "text-muted-foreground"
-                        )}
-                      >
+                      <p className={cn("text-[9px] mt-1", isMine ? "text-primary-foreground/60" : "text-muted-foreground")}>
                         {format(new Date(msg.created_at), "h:mm a", { locale: ar })}
                       </p>
                     </div>
@@ -183,12 +243,23 @@ export function DuoChat({ isOpen, onClose, partnerId, partnerName }: DuoChatProp
               })}
             </div>
 
+            {/* Quick Emoji */}
+            <div className="flex gap-1 px-3 py-1.5 border-t border-border/50">
+              {QUICK_EMOJIS.map(emoji => (
+                <button
+                  key={emoji}
+                  onClick={() => handleSend(emoji)}
+                  className="text-sm hover:scale-125 transition-transform px-0.5"
+                  disabled={sending}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+
             {/* Input */}
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSend();
-              }}
+              onSubmit={(e) => { e.preventDefault(); handleSend(); }}
               className="flex gap-2 p-2 border-t border-border"
             >
               <input
@@ -199,12 +270,7 @@ export function DuoChat({ isOpen, onClose, partnerId, partnerName }: DuoChatProp
                 maxLength={500}
                 className="flex-1 px-3 py-2 rounded-xl bg-muted border border-border text-xs focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition-all"
               />
-              <Button
-                type="submit"
-                size="sm"
-                disabled={!newMessage.trim() || sending}
-                className="h-8 w-8 p-0 rounded-xl"
-              >
+              <Button type="submit" size="sm" disabled={!newMessage.trim() || sending} className="h-8 w-8 p-0 rounded-xl">
                 <Send className="w-3 h-3" />
               </Button>
             </form>
