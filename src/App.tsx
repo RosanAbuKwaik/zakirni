@@ -10,6 +10,7 @@ import Landing from "./pages/Landing";
 import Stats from "./pages/Stats";
 import Progress from "./pages/Progress";
 import DuoStats from "./pages/DuoStats";
+import Friends from "./pages/Friends";
 import Install from "./pages/Install";
 import NotFound from "./pages/NotFound";
 
