@@ -58,6 +58,7 @@ export default function Install() {
 
   return (
     <div className="min-h-screen bg-background" dir="rtl">
+      <SEOHead title="تثبيت التطبيق" description="ثبّت تطبيق ذكّرني على جهازك للوصول السريع والعمل بدون إنترنت" path="/install" />
       <div className="max-w-lg mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">

@@ -27,6 +27,7 @@ export default function Progress() {
 
   return (
     <div className={`min-h-screen ${isMobile ? "pb-24" : "pb-12"}`}>
+      <SEOHead title="مسار التقدم" description="شاهد رحلتك عبر المستويات والإنجازات في ذكّرني" path="/progress" />
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/50 border-b border-border">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">

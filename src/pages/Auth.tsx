@@ -50,6 +50,7 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" dir="rtl">
+      <SEOHead title="تسجيل الدخول" description="سجّل دخولك أو أنشئ حساباً جديداً في ذكّرني" path="/auth" />
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">

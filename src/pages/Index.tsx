@@ -225,6 +225,7 @@ export default function Index() {
 
   return (
     <div className="min-h-screen pb-24 md:pb-8">
+      <SEOHead title="المهام" description="أدر مهامك اليومية واكسب نقاط ومستويات مع ذكّرني" path="/" />
       <GuidedTour isOpen={showTour} onComplete={handleTourComplete} />
       <Header 
         doNotDisturb={doNotDisturb} 

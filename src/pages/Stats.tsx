@@ -69,6 +69,7 @@ export default function Stats() {
 
   return (
     <>
+    <SEOHead title="الإحصائيات" description="تابع إحصائيات إنجازك وتقدمك في ذكّرني" path="/stats" />
     <div className="min-h-screen pb-12">
       {/* Header */}
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/50 border-b border-border">
