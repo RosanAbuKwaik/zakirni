@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SEOHead } from "@/components/SEOHead";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -66,6 +67,7 @@ export default function Friends() {
 
     return (
       <div className="min-h-screen pb-24">
+        <SEOHead title="الأصدقاء" description="تواصل مع شريكك وتحدّوا بعضكم في إنجاز المهام" path="/friends" />
         <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/50 border-b border-border">
           <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -157,6 +159,7 @@ export default function Friends() {
 
   return (
     <div className="min-h-screen pb-24">
+      <SEOHead title="الأصدقاء" description="تواصل مع شريكك وتحدّوا بعضكم في إنجاز المهام" path="/friends" />
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/50 border-b border-border">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
