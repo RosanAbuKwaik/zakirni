@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { SEOHead } from "@/components/SEOHead";
 import { ArrowRight, Map, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SkillTreePath } from "@/components/SkillTreePath";

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Zap, Trophy, Target, ArrowLeft, Sparkles, Heart, Map, Bell, Mic, Shield, Star, Award, Download } from "lucide-react";
 import { motion } from "framer-motion";
@@ -71,6 +72,7 @@ const Landing = () => {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
+      <SEOHead title="ذكّرني - أنجز مهامك بذكاء" description="تطبيق إدارة المهام التفاعلي مع نظام نقاط وقلوب ومستويات. ابدأ رحلتك مع مساعدك الشخصي ذكّي!" path="/landing" />
       {/* Hero Section */}
       <section className="relative overflow-hidden min-h-[90vh] flex flex-col">
         {/* Background decoration */}

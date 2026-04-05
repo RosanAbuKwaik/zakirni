@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { SEOHead } from "@/components/SEOHead";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Download, Share, MoreVertical, Plus, ArrowLeft, Smartphone, Monitor, CheckCircle2 } from "lucide-react";
