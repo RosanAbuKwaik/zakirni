@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://attentive-organizer.lovable.app/sitemap.xml
