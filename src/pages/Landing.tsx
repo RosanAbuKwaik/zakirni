@@ -1,122 +1,120 @@
 import { Link } from "react-router-dom";
 import { SEOHead } from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Zap, Trophy, Target, ArrowLeft, Sparkles, Heart, Map, Bell, Mic, Shield, Star, Award, Download } from "lucide-react";
-import { motion } from "framer-motion";
+import { CheckCircle2, Zap, Trophy, Target, ArrowLeft, Sparkles, Heart, Map, Bell, Mic, Shield, Star, Award, Download, Users, Timer, Flame } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
 const Landing = () => {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
   const features = [
     {
-      icon: <Target className="w-7 h-7" />,
-      title: "تنظيم المهام بذكاء",
-      description: "رتّب مهامك حسب الأولوية واحصل على تذكيرات في الوقت المناسب",
-      color: "from-primary to-important"
+      icon: <Target className="w-6 h-6" />,
+      title: "تنظيم ذكي",
+      description: "رتّب مهامك حسب الأولوية مع تذكيرات ذكية",
+      emoji: "🎯",
     },
     {
-      icon: <Mic className="w-7 h-7" />,
-      title: "إدخال صوتي سريع",
-      description: "أضف مهامك بالصوت بدلاً من الكتابة لتوفير وقتك",
-      color: "from-accent to-primary"
+      icon: <Mic className="w-6 h-6" />,
+      title: "إدخال صوتي",
+      description: "أضف مهامك بالصوت بلمسة واحدة",
+      emoji: "🎙️",
     },
     {
-      icon: <Trophy className="w-7 h-7" />,
-      title: "نظام النقاط والمستويات",
-      description: "احصل على نقاط عند إنجاز المهام وارفع مستواك عبر 10 رتب",
-      color: "from-primary to-important"
+      icon: <Trophy className="w-6 h-6" />,
+      title: "نقاط ومستويات",
+      description: "اكسب XP وارتقِ عبر 10 رتب مختلفة",
+      emoji: "🏆",
     },
     {
-      icon: <Heart className="w-7 h-7" />,
+      icon: <Heart className="w-6 h-6" />,
       title: "نظام القلوب",
-      description: "حافظ على قلوبك بإنجاز المهام في الوقت المحدد",
-      color: "from-destructive to-important"
+      description: "حافظ على قلوبك بإنجاز المهام في وقتها",
+      emoji: "❤️",
     },
     {
-      icon: <Map className="w-7 h-7" />,
-      title: "مسار التقدم البصري",
-      description: "شاهد رحلتك عبر المستويات مع ألقاب وإنجازات مميزة",
-      color: "from-success to-accent"
+      icon: <Map className="w-6 h-6" />,
+      title: "مسار تقدم بصري",
+      description: "شاهد رحلتك بخريطة تفاعلية جميلة",
+      emoji: "🗺️",
     },
     {
-      icon: <Bell className="w-7 h-7" />,
-      title: "إشعارات ذكية تحفيزية",
-      description: "رسائل مخصصة بناءً على أدائك ووقتك لتبقيك محفزاً",
-      color: "from-accent to-primary"
-    }
+      icon: <Users className="w-6 h-6" />,
+      title: "تحدي الأصدقاء",
+      description: "تنافس مع أصدقائك وتابع تقدمهم",
+      emoji: "👥",
+    },
   ];
 
-  const containerVariants = {
+  const stagger = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.12 }
-    }
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] as const }
-    }
+  const fadeUp = {
+    hidden: { opacity: 0, y: 40 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } },
   };
 
-  const scaleVariants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const }
-    }
+  const scaleUp = {
+    hidden: { opacity: 0, scale: 0.85 },
+    visible: { opacity: 1, scale: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } },
   };
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      <SEOHead title="ذكّرني - أنجز مهامك بذكاء" description="تطبيق إدارة المهام التفاعلي مع نظام نقاط وقلوب ومستويات. ابدأ رحلتك مع مساعدك الشخصي ذكّي!" path="/landing" />
-      {/* Hero Section */}
-      <section className="relative overflow-hidden min-h-[90vh] flex flex-col">
-        {/* Background decoration */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <SEOHead
+        title="ذكّرني - أنجز مهامك بذكاء"
+        description="تطبيق إدارة المهام التفاعلي مع نظام نقاط وقلوب ومستويات. ابدأ رحلتك مع مساعدك الشخصي ذكّي!"
+        path="/landing"
+      />
+
+      {/* ===== HERO ===== */}
+      <section ref={heroRef} className="relative min-h-[100svh] flex flex-col overflow-hidden">
+        {/* Animated bg blobs */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.5, ease: "easeOut" }}
-            className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl"
+            animate={{ scale: [1, 1.3, 1], x: [0, 30, 0], y: [0, -20, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -top-20 -left-20 w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] bg-primary/15 rounded-full blur-3xl"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.5, delay: 0.3, ease: "easeOut" }}
-            className="absolute bottom-20 right-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl"
+            animate={{ scale: [1, 1.2, 1], x: [0, -40, 0], y: [0, 30, 0] }}
+            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            className="absolute -bottom-20 -right-20 w-[350px] h-[350px] sm:w-[600px] sm:h-[600px] bg-accent/10 rounded-full blur-3xl"
           />
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.5 }}
-            transition={{ duration: 2, delay: 0.6 }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl"
+            animate={{ scale: [1, 1.15, 1] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/5 rounded-full blur-3xl"
           />
         </div>
 
-        <div className="container mx-auto px-4 py-6 md:py-10 relative z-10 flex-1 flex flex-col">
+        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="container mx-auto px-4 pt-6 pb-8 relative z-10 flex-1 flex flex-col">
           {/* Nav */}
           <motion.nav
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="flex items-center justify-between mb-10 md:mb-16"
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center justify-between mb-8 sm:mb-12 md:mb-16"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <motion.div
-                whileHover={{ scale: 1.1, rotate: 5 }}
-                className="w-10 h-10 gradient-gold rounded-xl flex items-center justify-center shadow-gold"
+                whileHover={{ scale: 1.1, rotate: 10 }}
+                whileTap={{ scale: 0.9 }}
+                className="w-10 h-10 sm:w-11 sm:h-11 gradient-gold rounded-xl flex items-center justify-center shadow-gold"
               >
-                <Sparkles className="w-6 h-6 text-primary-foreground" />
+                <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary-foreground" />
               </motion.div>
-              <span className="text-2xl font-bold text-foreground">ذكّرني</span>
+              <span className="text-xl sm:text-2xl font-bold text-foreground">ذكّرني</span>
             </div>
             <Link to="/auth">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button variant="outline" className="gap-2">
+                <Button variant="outline" size="sm" className="gap-2 text-sm border-primary/30 hover:border-primary/60">
                   <ArrowLeft className="w-4 h-4" />
                   تسجيل الدخول
                 </Button>
@@ -125,146 +123,201 @@ const Landing = () => {
           </motion.nav>
 
           {/* Hero Content */}
-          <div className="flex-1 flex items-center">
-            <div className="w-full grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+          <div className="flex-1 flex items-center justify-center">
+            <div className="w-full grid md:grid-cols-2 gap-8 md:gap-16 items-center max-w-6xl mx-auto">
               {/* Text */}
               <motion.div
-                variants={containerVariants}
+                variants={stagger}
                 initial="hidden"
                 animate="visible"
                 className="text-center md:text-right order-2 md:order-1"
               >
                 <motion.div
-                  variants={itemVariants}
-                  className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6"
+                  variants={fadeUp}
+                  className="inline-flex items-center gap-2 bg-primary/10 backdrop-blur-sm text-primary px-4 py-2 rounded-full mb-5 sm:mb-6 border border-primary/20"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span className="text-sm font-medium">طريقك نحو الإنتاجية</span>
+                  <motion.div animate={{ rotate: [0, 15, -15, 0] }} transition={{ duration: 2, repeat: Infinity }}>
+                    <Sparkles className="w-4 h-4" />
+                  </motion.div>
+                  <span className="text-xs sm:text-sm font-medium">طريقك نحو الإنتاجية</span>
                 </motion.div>
 
                 <motion.h1
-                  variants={itemVariants}
-                  className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight"
+                  variants={fadeUp}
+                  className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold text-foreground mb-5 sm:mb-6 leading-[1.2]"
                 >
-                  أنجز مهامك بـ
-                  <span className="text-gradient-gold"> ذكاء</span>
+                  أنجز مهامك
                   <br />
-                  واحصل على مكافآت
+                  بـ<span className="text-gradient-gold">ذكاء</span> واستمتع
+                  <br />
+                  <span className="text-accent">بكل لحظة</span>
                 </motion.h1>
 
                 <motion.p
-                  variants={itemVariants}
-                  className="text-base md:text-lg text-muted-foreground mb-8 max-w-lg mx-auto md:mx-0"
+                  variants={fadeUp}
+                  className="text-sm sm:text-base md:text-lg text-muted-foreground mb-7 sm:mb-8 max-w-md mx-auto md:mx-0 leading-relaxed"
                 >
-                  تطبيق إدارة المهام الذي يحفزك على الإنجاز من خلال نظام النقاط والقلوب والمستويات.
-                  تعرّف على مساعدك الشخصي "ذكّي" 🐱
+                  حوّل مهامك اليومية إلى لعبة ممتعة مع نظام النقاط والقلوب والمستويات. تعرّف على مساعدك "ذكّي" 🐱
                 </motion.p>
 
-                <motion.div
-                  variants={itemVariants}
-                  className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start"
-                >
+                <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
                   <Link to="/auth">
                     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                      <Button size="lg" className="gradient-gold text-primary-foreground shadow-gold hover:opacity-90 transition-opacity text-lg px-8 py-6 w-full sm:w-auto">
+                      <Button size="lg" className="gradient-gold text-primary-foreground shadow-gold hover:opacity-90 transition-all text-base sm:text-lg px-7 py-5 sm:px-8 sm:py-6 w-full sm:w-auto rounded-2xl font-bold">
                         ابدأ مجاناً
                         <ArrowLeft className="w-5 h-5 mr-2" />
+                      </Button>
+                    </motion.div>
+                  </Link>
+                  <Link to="/install">
+                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                      <Button variant="outline" size="lg" className="gap-2 text-base px-7 py-5 sm:px-8 sm:py-6 w-full sm:w-auto rounded-2xl border-border/60">
+                        <Download className="w-4 h-4" />
+                        حمّل التطبيق
                       </Button>
                     </motion.div>
                   </Link>
                 </motion.div>
               </motion.div>
 
-              {/* Mascot Illustration */}
+              {/* Mascot */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
+                initial={{ opacity: 0, scale: 0.6, rotate: -5 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ duration: 1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 className="flex justify-center order-1 md:order-2"
               >
-                <div className="relative">
-                  {/* Glow ring */}
+                <div className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80">
+                  {/* Pulsing rings */}
                   <motion.div
-                    animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
+                    animate={{ scale: [1, 1.3, 1], opacity: [0.15, 0.05, 0.15] }}
                     transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
                     className="absolute inset-0 rounded-full bg-primary/20 blur-2xl"
                   />
-                  {/* Mascot card */}
                   <motion.div
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-72 md:h-72 rounded-3xl gradient-card border border-border flex flex-col items-center justify-center gap-3 shadow-card"
+                    animate={{ scale: [1, 1.5, 1], opacity: [0.1, 0.02, 0.1] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                    className="absolute inset-0 rounded-full bg-accent/15 blur-3xl"
+                  />
+
+                  {/* Main mascot card */}
+                  <motion.div
+                    animate={{ y: [0, -12, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative w-full h-full rounded-[2rem] gradient-card border border-border/80 flex flex-col items-center justify-center gap-2 shadow-card backdrop-blur-sm"
                   >
-                    <span className="text-7xl sm:text-8xl md:text-9xl">🐱</span>
-                    <div className="text-center">
-                      <p className="text-lg md:text-xl font-bold text-foreground">ذكّي</p>
-                      <p className="text-xs md:text-sm text-muted-foreground">مساعدك الشخصي</p>
+                    <motion.span
+                      animate={{ scale: [1, 1.08, 1] }}
+                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                      className="text-7xl sm:text-8xl md:text-9xl select-none"
+                    >
+                      🐱
+                    </motion.span>
+                    <div className="text-center mt-1">
+                      <p className="text-lg sm:text-xl font-bold text-foreground">ذكّي</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">مساعدك الشخصي</p>
                     </div>
-                    {/* Floating elements around mascot */}
+
+                    {/* Floating badges */}
                     <motion.div
-                      animate={{ y: [-5, 5, -5], x: [3, -3, 3] }}
-                      transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                      className="absolute -top-4 -right-4 text-2xl md:text-3xl"
-                    >⭐</motion.div>
+                      animate={{ y: [-8, 8, -8], x: [4, -4, 4], rotate: [0, 10, 0] }}
+                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                      className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 w-10 h-10 sm:w-12 sm:h-12 gradient-gold rounded-xl flex items-center justify-center shadow-gold text-lg sm:text-xl"
+                    >
+                      ⭐
+                    </motion.div>
                     <motion.div
-                      animate={{ y: [5, -5, 5], x: [-3, 3, -3] }}
-                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                      className="absolute -bottom-3 -left-3 text-xl md:text-2xl"
-                    >❤️</motion.div>
+                      animate={{ y: [6, -6, 6], x: [-3, 3, -3] }}
+                      transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                      className="absolute -bottom-2 -left-2 sm:-bottom-3 sm:-left-3 w-9 h-9 sm:w-11 sm:h-11 bg-[hsl(var(--urgent))] rounded-xl flex items-center justify-center shadow-urgent text-base sm:text-lg"
+                    >
+                      ❤️
+                    </motion.div>
                     <motion.div
-                      animate={{ y: [-3, 6, -3] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                      className="absolute top-2 -left-6 text-lg md:text-xl"
-                    >🏆</motion.div>
+                      animate={{ y: [-4, 8, -4] }}
+                      transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                      className="absolute top-4 -left-4 sm:top-6 sm:-left-6 w-9 h-9 sm:w-10 sm:h-10 bg-[hsl(var(--accent))] rounded-xl flex items-center justify-center text-base sm:text-lg"
+                    >
+                      🏆
+                    </motion.div>
+                    <motion.div
+                      animate={{ y: [5, -7, 5], rotate: [0, -15, 0] }}
+                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
+                      className="absolute -top-1 left-1/2 -translate-x-1/2 sm:-top-2 w-8 h-8 sm:w-10 sm:h-10 bg-[hsl(var(--success))] rounded-xl flex items-center justify-center text-base sm:text-lg"
+                    >
+                      🔥
+                    </motion.div>
                   </motion.div>
                 </div>
               </motion.div>
             </div>
           </div>
 
-          {/* Stats */}
+          {/* Stats ticker */}
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={containerVariants}
-            className="grid grid-cols-3 gap-4 md:gap-8 max-w-2xl mx-auto mt-10 md:mt-16 pb-6"
+            viewport={{ once: true }}
+            variants={stagger}
+            className="grid grid-cols-3 gap-3 sm:gap-6 max-w-xl mx-auto mt-8 sm:mt-12 pb-4"
           >
             {[
-              { value: "+١٠٠٠", label: "مستخدم نشط" },
-              { value: "+٥٠٠٠٠", label: "مهمة منجزة" },
-              { value: "٩٨٪", label: "رضا المستخدمين" }
-            ].map((stat, index) => (
-              <motion.div key={index} variants={scaleVariants} className="text-center">
-                <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-1">{stat.value}</div>
-                <div className="text-xs sm:text-sm text-muted-foreground">{stat.label}</div>
+              { value: "+١٠٠٠", label: "مستخدم نشط", icon: <Users className="w-4 h-4 text-primary" /> },
+              { value: "+٥٠k", label: "مهمة منجزة", icon: <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))]" /> },
+              { value: "٩٨٪", label: "رضا المستخدمين", icon: <Star className="w-4 h-4 text-primary" /> },
+            ].map((stat, i) => (
+              <motion.div
+                key={i}
+                variants={scaleUp}
+                className="text-center bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl py-3 px-2 sm:py-4 sm:px-4"
+              >
+                <div className="flex items-center justify-center gap-1 mb-1">
+                  {stat.icon}
+                  <span className="text-xl sm:text-2xl md:text-3xl font-extrabold text-foreground">{stat.value}</span>
+                </div>
+                <span className="text-[10px] sm:text-xs text-muted-foreground">{stat.label}</span>
               </motion.div>
             ))}
           </motion.div>
-        </div>
+        </motion.div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2 }}
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20"
+        >
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            className="w-6 h-10 border-2 border-muted-foreground/30 rounded-full flex items-start justify-center pt-2"
+          >
+            <motion.div className="w-1.5 h-1.5 bg-primary rounded-full" />
+          </motion.div>
+        </motion.div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-16 md:py-20 bg-card/50">
-        <div className="container mx-auto px-4">
+      {/* ===== FEATURES ===== */}
+      <section className="py-14 sm:py-20 md:py-24 relative">
+        <div className="absolute inset-0 bg-card/30 pointer-events-none" />
+        <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={containerVariants}
-            className="text-center mb-12 md:mb-16"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={stagger}
+            className="text-center mb-10 sm:mb-14"
           >
-            <motion.h2
-              variants={itemVariants}
-              className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4"
-            >
-              مميزات تجعل الإنتاجية ممتعة
+            <motion.div variants={fadeUp} className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-1.5 rounded-full mb-4 text-xs sm:text-sm font-medium border border-accent/20">
+              <Zap className="w-3.5 h-3.5" />
+              مميزات قوية
+            </motion.div>
+            <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-3">
+              كل ما تحتاجه في مكان واحد
             </motion.h2>
-            <motion.p
-              variants={itemVariants}
-              className="text-muted-foreground max-w-xl mx-auto text-sm md:text-base"
-            >
-              أدوات ذكية مصممة بأسلوب Duolingo لتحويل مهامك اليومية إلى تجربة تفاعلية محفزة
+            <motion.p variants={fadeUp} className="text-muted-foreground max-w-md mx-auto text-sm sm:text-base">
+              أدوات ذكية تحوّل مهامك اليومية إلى تجربة تفاعلية ممتعة
             </motion.p>
           </motion.div>
 
@@ -272,41 +325,49 @@ const Landing = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-50px" }}
-            variants={containerVariants}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6"
+            variants={stagger}
+            className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-5"
           >
             {features.map((feature, index) => (
               <motion.div
                 key={index}
-                variants={itemVariants}
-                whileHover={{ y: -8, transition: { duration: 0.3 } }}
-                className="bg-card border border-border rounded-2xl p-5 md:p-6 hover:border-primary/50 transition-colors group"
+                variants={fadeUp}
+                whileHover={{ y: -6, scale: 1.02, transition: { duration: 0.3 } }}
+                className="group bg-card/80 backdrop-blur-sm border border-border/60 rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 hover:border-primary/40 transition-all duration-300 cursor-default"
               >
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  className="w-12 h-12 md:w-14 md:h-14 gradient-gold rounded-xl flex items-center justify-center mb-4 text-primary-foreground group-hover:shadow-gold transition-shadow"
-                >
-                  {feature.icon}
-                </motion.div>
-                <h3 className="text-base md:text-lg font-bold text-foreground mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground text-xs md:text-sm">{feature.description}</p>
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <motion.div
+                    whileHover={{ scale: 1.15, rotate: 8 }}
+                    className="w-10 h-10 sm:w-12 sm:h-12 gradient-gold rounded-xl sm:rounded-2xl flex items-center justify-center text-primary-foreground shadow-gold shrink-0 text-lg sm:text-2xl"
+                  >
+                    {feature.emoji}
+                  </motion.div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground mb-0.5 sm:mb-1">{feature.title}</h3>
+                    <p className="text-muted-foreground text-[11px] sm:text-xs md:text-sm leading-relaxed">{feature.description}</p>
+                  </div>
+                </div>
               </motion.div>
             ))}
           </motion.div>
         </div>
       </section>
 
-      {/* How it works Section */}
-      <section className="py-16 md:py-20">
+      {/* ===== HOW IT WORKS ===== */}
+      <section className="py-14 sm:py-20 md:py-24">
         <div className="container mx-auto px-4">
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={containerVariants}
-            className="text-center mb-12 md:mb-16"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={stagger}
+            className="text-center mb-10 sm:mb-14"
           >
-            <motion.h2 variants={itemVariants} className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
+            <motion.div variants={fadeUp} className="inline-flex items-center gap-2 bg-[hsl(var(--success))]/10 text-[hsl(var(--success))] px-4 py-1.5 rounded-full mb-4 text-xs sm:text-sm font-medium border border-[hsl(var(--success))]/20">
+              <Flame className="w-3.5 h-3.5" />
+              خطوات بسيطة
+            </motion.div>
+            <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-3">
               كيف يعمل التطبيق؟
             </motion.h2>
           </motion.div>
@@ -315,159 +376,152 @@ const Landing = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-50px" }}
-            variants={containerVariants}
-            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto"
+            variants={stagger}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto"
           >
             {[
-              { step: "١", icon: "📝", title: "أضف مهامك", desc: "بالكتابة أو بالصوت" },
-              { step: "٢", icon: "✅", title: "أنجز وأكسب", desc: "نقاط XP مع كل إنجاز" },
-              { step: "٣", icon: "📈", title: "ارتقِ بمستواك", desc: "من مبتدئ إلى قائد" },
-              { step: "٤", icon: "🏆", title: "افتح إنجازات", desc: "شارات ومكافآت حصرية" }
+              { step: "١", emoji: "📝", title: "أضف مهامك", desc: "بالكتابة أو بالصوت" },
+              { step: "٢", emoji: "✅", title: "أنجز واكسب", desc: "نقاط XP لكل مهمة" },
+              { step: "٣", emoji: "📈", title: "ارتقِ بمستواك", desc: "من مبتدئ إلى قائد" },
+              { step: "٤", emoji: "🏆", title: "افتح إنجازات", desc: "شارات ومكافآت" },
             ].map((item, index) => (
-              <motion.div key={index} variants={itemVariants} className="text-center">
+              <motion.div key={index} variants={fadeUp} className="text-center group">
                 <motion.div
-                  whileHover={{ scale: 1.1 }}
-                  className="w-16 h-16 md:w-20 md:h-20 rounded-2xl gradient-card border border-border flex items-center justify-center mx-auto mb-4 text-3xl md:text-4xl shadow-card"
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl gradient-card border border-border/60 flex items-center justify-center mx-auto mb-3 sm:mb-4 text-3xl sm:text-4xl shadow-card group-hover:shadow-gold transition-shadow duration-300"
                 >
-                  {item.icon}
+                  {item.emoji}
+                  <div className="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 gradient-gold rounded-lg flex items-center justify-center text-[10px] sm:text-xs font-bold text-primary-foreground shadow-sm">
+                    {item.step}
+                  </div>
                 </motion.div>
-                <div className="text-xs font-bold text-primary mb-1">الخطوة {item.step}</div>
-                <h3 className="text-sm md:text-base font-bold text-foreground mb-1">{item.title}</h3>
-                <p className="text-xs text-muted-foreground">{item.desc}</p>
+                <h3 className="text-sm sm:text-base font-bold text-foreground mb-0.5">{item.title}</h3>
+                <p className="text-[11px] sm:text-xs text-muted-foreground">{item.desc}</p>
               </motion.div>
             ))}
           </motion.div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-16 md:py-20 bg-card/50">
-        <div className="container mx-auto px-4">
+      {/* ===== TESTIMONIALS ===== */}
+      <section className="py-14 sm:py-20 md:py-24 relative">
+        <div className="absolute inset-0 bg-card/30 pointer-events-none" />
+        <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={containerVariants}
-            className="text-center mb-12"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={stagger}
+            className="text-center mb-10 sm:mb-12"
           >
-            <motion.h2 variants={itemVariants} className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
+            <motion.h2 variants={fadeUp} className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-3">
               ماذا يقول مستخدمونا؟
             </motion.h2>
+            <motion.p variants={fadeUp} className="text-muted-foreground text-sm sm:text-base">
+              آراء حقيقية من مجتمعنا المتنامي
+            </motion.p>
           </motion.div>
 
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-50px" }}
-            variants={containerVariants}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 max-w-4xl mx-auto"
+            variants={stagger}
+            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto"
           >
             {[
-              { name: "أحمد", text: "التطبيق غيّر طريقة تنظيمي ليومي بالكامل! نظام النقاط يحفزني أكثر", avatar: "🧑‍💻" },
-              { name: "سارة", text: "أحب شخصية ذكّي 🐱 وإشعاراته المحفزة. أنصح به بشدة", avatar: "👩‍🎨" },
-              { name: "خالد", text: "مسار التقدم رائع! وصلت لمستوى 'خبير' والآن أسعى للقمة", avatar: "👨‍🚀" }
+              { name: "أحمد", text: "التطبيق غيّر طريقة تنظيمي ليومي! نظام النقاط يحفزني أكثر من أي تطبيق آخر", avatar: "🧑‍💻", role: "مطور برمجيات" },
+              { name: "سارة", text: "أحب شخصية ذكّي وإشعاراته المحفزة. أنصح به بشدة لكل طالب جامعي", avatar: "👩‍🎨", role: "مصممة" },
+              { name: "خالد", text: "مسار التقدم رائع! وصلت لمستوى 'خبير' والآن أسعى للقمة", avatar: "👨‍🚀", role: "رائد أعمال" },
             ].map((t, index) => (
               <motion.div
                 key={index}
-                variants={itemVariants}
-                className="bg-card border border-border rounded-2xl p-5 md:p-6"
+                variants={fadeUp}
+                whileHover={{ y: -4 }}
+                className="bg-card/80 backdrop-blur-sm border border-border/60 rounded-2xl p-5 sm:p-6 hover:border-primary/30 transition-all duration-300"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-full gradient-card border border-border flex items-center justify-center text-xl">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-11 h-11 rounded-2xl gradient-card border border-border/60 flex items-center justify-center text-xl shadow-sm">
                     {t.avatar}
                   </div>
                   <div>
                     <p className="font-bold text-foreground text-sm">{t.name}</p>
-                    <div className="flex gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-primary text-primary" />
-                      ))}
-                    </div>
+                    <p className="text-[10px] text-muted-foreground">{t.role}</p>
+                  </div>
+                  <div className="flex gap-0.5 mr-auto">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3 h-3 fill-primary text-primary" />
+                    ))}
                   </div>
                 </div>
-                <p className="text-muted-foreground text-xs md:text-sm">"{t.text}"</p>
+                <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">"{t.text}"</p>
               </motion.div>
             ))}
           </motion.div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 md:py-20">
+      {/* ===== CTA ===== */}
+      <section className="py-14 sm:py-20 md:py-24">
         <div className="container mx-auto px-4">
           <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={scaleVariants}
-            className="gradient-card border border-border rounded-3xl p-8 md:p-16 text-center relative overflow-hidden"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={scaleUp}
+            className="relative gradient-card border border-border/60 rounded-[2rem] p-8 sm:p-12 md:p-16 text-center overflow-hidden"
           >
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {/* Glow */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
               <motion.div
-                animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.3, 0.2] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary/20 rounded-full blur-3xl"
+                animate={{ scale: [1, 1.3, 1], opacity: [0.15, 0.25, 0.15] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-primary/20 rounded-full blur-3xl"
               />
             </div>
 
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="relative z-10"
-            >
-              <motion.div variants={itemVariants} className="text-5xl md:text-6xl mb-4">🐱</motion.div>
-              <motion.h2
-                variants={itemVariants}
-                className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4"
+            <div className="relative z-10">
+              <motion.div
+                animate={{ y: [0, -8, 0], scale: [1, 1.05, 1] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                className="text-5xl sm:text-6xl md:text-7xl mb-4 sm:mb-6 inline-block"
               >
-                ذكّي بانتظارك! 🎉
-              </motion.h2>
-              <motion.p
-                variants={itemVariants}
-                className="text-muted-foreground mb-8 max-w-lg mx-auto text-sm md:text-base"
-              >
-                انضم الآن مجاناً وابدأ رحلتك مع مساعدك الشخصي في تنظيم المهام وتحقيق الأهداف
-              </motion.p>
-              <motion.div variants={itemVariants}>
-                <Link to="/auth">
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="inline-block"
-                  >
-                    <Button size="lg" className="gradient-gold text-primary-foreground shadow-gold hover:opacity-90 transition-opacity text-lg px-8 py-6">
-                      أنشئ حسابك الآن
-                      <ArrowLeft className="w-5 h-5 mr-2" />
-                    </Button>
-                  </motion.div>
-                </Link>
+                🐱
               </motion.div>
-            </motion.div>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-3 sm:mb-4">
+                ذكّي بانتظارك! 🎉
+              </h2>
+              <p className="text-muted-foreground mb-6 sm:mb-8 max-w-md mx-auto text-sm sm:text-base leading-relaxed">
+                انضم الآن مجاناً وابدأ رحلتك في تنظيم المهام وتحقيق أهدافك
+              </p>
+              <Link to="/auth">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="inline-block">
+                  <Button size="lg" className="gradient-gold text-primary-foreground shadow-gold hover:opacity-90 transition-all text-base sm:text-lg px-8 py-5 sm:py-6 rounded-2xl font-bold">
+                    أنشئ حسابك الآن
+                    <ArrowLeft className="w-5 h-5 mr-2" />
+                  </Button>
+                </motion.div>
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* ===== FOOTER ===== */}
       <motion.footer
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-        className="py-8 border-t border-border"
+        className="py-8 sm:py-10 border-t border-border/40"
       >
         <div className="container mx-auto px-4 text-center">
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="flex items-center justify-center gap-2 mb-4"
-          >
+          <div className="flex items-center justify-center gap-2 mb-3">
             <div className="w-8 h-8 gradient-gold rounded-lg flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="text-lg font-bold text-foreground">ذكّرني</span>
-          </motion.div>
-          <p className="text-sm text-muted-foreground">
+          </div>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             © ٢٠٢٥ ذكّرني. جميع الحقوق محفوظة.
           </p>
         </div>
