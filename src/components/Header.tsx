@@ -1,4 +1,4 @@
-import { Brain, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard, Trophy, Map, HelpCircle } from "lucide-react";
+import { Sparkles, Bell, Moon, BellOff, BellRing, LogOut, BarChart3, Keyboard, Trophy, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { HeartsDisplay } from "@/components/HeartsDisplay";
 import { getLevelInfo } from "@/data/levels";
+import { motion } from "framer-motion";
 
 interface HeaderProps {
   doNotDisturb: boolean;
@@ -43,9 +44,9 @@ export function Header({
   const levelInfo = getLevelInfo(level);
 
   const getNotificationIcon = () => {
-    if (!isNotificationSupported) return <BellOff className="w-5 h-5" />;
-    if (notificationPermission === "granted") return <BellRing className="w-5 h-5" />;
-    return <Bell className="w-5 h-5" />;
+    if (!isNotificationSupported) return <BellOff className="w-4 h-4" />;
+    if (notificationPermission === "granted") return <BellRing className="w-4 h-4" />;
+    return <Bell className="w-4 h-4" />;
   };
 
   const getNotificationStatus = () => {
@@ -55,154 +56,162 @@ export function Header({
     return "تفعيل الإشعارات";
   };
 
+  const ActionButton = ({ onClick, className, title, children, disabled }: { onClick?: () => void; className?: string; title?: string; children: React.ReactNode; disabled?: boolean }) => (
+    <motion.button
+      whileTap={{ scale: 0.9 }}
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        "p-2.5 rounded-xl transition-all duration-200",
+        className
+      )}
+      title={title}
+    >
+      {children}
+    </motion.button>
+  );
+
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/50 border-b border-border">
-      <div className="container mx-auto px-4 py-4">
+    <motion.header
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="sticky top-0 z-40 backdrop-blur-xl bg-background/60 border-b border-border/50"
+    >
+      <div className="container mx-auto px-3 md:px-4 py-3">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl gradient-gold flex items-center justify-center shadow-gold animate-float">
-              <Brain className="w-7 h-7 text-primary-foreground" />
-            </div>
+          <div className="flex items-center gap-2.5">
+            <motion.div
+              whileHover={{ scale: 1.05, rotate: 5 }}
+              whileTap={{ scale: 0.95 }}
+              className="w-10 h-10 md:w-11 md:h-11 rounded-xl gradient-gold flex items-center justify-center shadow-gold"
+            >
+              <Sparkles className="w-5 h-5 md:w-6 md:h-6 text-primary-foreground" />
+            </motion.div>
             <div>
-              <h1 className="text-2xl font-bold text-gradient-gold">ذكّرني</h1>
-              <p className="text-xs text-muted-foreground">
-                {userName ? `مرحباً، ${userName}` : "مساعدك الشخصي الذكي"}
+              <h1 className="text-xl md:text-2xl font-extrabold text-gradient-gold leading-tight">ذكّرني</h1>
+              <p className="text-[10px] md:text-xs text-muted-foreground leading-tight">
+                {userName ? `مرحباً، ${userName}` : "مساعدك الشخصي"}
               </p>
             </div>
           </div>
 
-          {/* Level Badge + Hearts */}
-          <div className="hidden md:flex items-center gap-3">
-            <button
+          {/* Level Badge + Hearts - Desktop */}
+          <div className="hidden md:flex items-center gap-2">
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => navigate("/progress")}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted hover:bg-muted/80 transition-all"
-              title="مسار التقدم"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted/60 hover:bg-muted transition-all border border-border/40"
             >
               <span className="text-base">{levelInfo.emoji}</span>
               <span className="text-sm font-bold text-primary">{levelInfo.title}</span>
-            </button>
+            </motion.button>
             <HeartsDisplay hearts={hearts} maxHearts={maxHearts} />
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-1 md:gap-2">
-            {/* Achievements */}
+          <div className="flex items-center gap-0.5 md:gap-1">
             {onOpenAchievements && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    onClick={onOpenAchievements}
-                    className="relative p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
-                  >
-                    <Trophy className="w-5 h-5" />
-                    {achievementCount > 0 && (
-                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center px-1">
-                        {achievementCount}
-                      </span>
-                    )}
-                  </button>
+                  <div className="relative">
+                    <ActionButton
+                      onClick={onOpenAchievements}
+                      className="bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
+                    >
+                      <Trophy className="w-4 h-4" />
+                      {achievementCount > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center px-1">
+                          {achievementCount}
+                        </span>
+                      )}
+                    </ActionButton>
+                  </div>
                 </TooltipTrigger>
-                <TooltipContent>
-                  <p>الإنجازات <kbd className="ml-1 text-xs opacity-70">A</kbd></p>
-                </TooltipContent>
+                <TooltipContent><p>الإنجازات</p></TooltipContent>
               </Tooltip>
             )}
 
-            {/* Keyboard Shortcuts */}
             {onOpenShortcuts && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    onClick={onOpenShortcuts}
-                    className="p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
-                  >
-                    <Keyboard className="w-5 h-5" />
-                  </button>
+                  <ActionButton onClick={onOpenShortcuts} className="hidden md:flex bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground">
+                    <Keyboard className="w-4 h-4" />
+                  </ActionButton>
                 </TooltipTrigger>
-                <TooltipContent>
-                  <p>اختصارات لوحة المفاتيح <kbd className="ml-1 text-xs opacity-70">Shift+?</kbd></p>
-                </TooltipContent>
+                <TooltipContent><p>اختصارات لوحة المفاتيح</p></TooltipContent>
               </Tooltip>
             )}
 
-            {/* Restart Tour */}
             {onRestartTour && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
-                    onClick={onRestartTour}
-                    className="p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
-                  >
-                    <HelpCircle className="w-5 h-5" />
-                  </button>
+                  <ActionButton onClick={onRestartTour} className="hidden md:flex bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground">
+                    <HelpCircle className="w-4 h-4" />
+                  </ActionButton>
                 </TooltipTrigger>
-                <TooltipContent>
-                  <p>دليل الاستخدام</p>
-                </TooltipContent>
+                <TooltipContent><p>دليل الاستخدام</p></TooltipContent>
               </Tooltip>
             )}
 
-            {/* Stats */}
-            <button
+            <ActionButton
               onClick={() => navigate("/stats")}
-              className="p-3 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground transition-all"
+              className="bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
               title="الإحصائيات"
             >
-              <BarChart3 className="w-5 h-5" />
-            </button>
+              <BarChart3 className="w-4 h-4" />
+            </ActionButton>
 
-            {/* DND Toggle */}
-            <button
+            <ActionButton
               onClick={onToggleDND}
               className={cn(
-                "p-3 rounded-xl transition-all",
                 doNotDisturb
-                  ? "bg-primary text-primary-foreground shadow-gold"
-                  : "bg-muted hover:bg-muted/80 text-muted-foreground"
+                  ? "bg-primary/20 text-primary"
+                  : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
               title={doNotDisturb ? "إيقاف وضع عدم الإزعاج" : "تفعيل وضع عدم الإزعاج"}
             >
-              <Moon className="w-5 h-5" />
-            </button>
+              <Moon className="w-4 h-4" />
+            </ActionButton>
 
-            {/* Notifications */}
-            <button 
+            <ActionButton
               onClick={() => {
                 if (notificationPermission !== "granted" && isNotificationSupported) {
                   onRequestNotificationPermission();
                 }
               }}
               className={cn(
-                "relative p-3 rounded-xl transition-all",
                 notificationPermission === "granted"
-                  ? "bg-success/20 text-success"
+                  ? "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]"
                   : notificationPermission === "denied"
-                  ? "bg-urgent/20 text-urgent cursor-not-allowed"
-                  : "bg-muted hover:bg-muted/80 text-muted-foreground"
+                  ? "bg-[hsl(var(--urgent))]/15 text-[hsl(var(--urgent))] cursor-not-allowed"
+                  : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
               title={getNotificationStatus()}
               disabled={notificationPermission === "denied" || !isNotificationSupported}
             >
-              {getNotificationIcon()}
-              {notificationPermission === "granted" && (
-                <span className="absolute top-2 right-2 w-2 h-2 bg-success rounded-full animate-pulse" />
-              )}
-            </button>
+              <div className="relative">
+                {getNotificationIcon()}
+                {notificationPermission === "granted" && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[hsl(var(--success))] rounded-full animate-pulse" />
+                )}
+              </div>
+            </ActionButton>
 
-            {/* Logout */}
             <Button
               variant="ghost"
               size="icon"
               onClick={signOut}
-              className="p-3 rounded-xl"
+              className="p-2.5 rounded-xl h-auto w-auto text-muted-foreground hover:text-destructive"
               title="تسجيل الخروج"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-4 h-4" />
             </Button>
           </div>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

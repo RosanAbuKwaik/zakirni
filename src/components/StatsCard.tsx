@@ -1,6 +1,7 @@
 import { Trophy, Flame, Target, Zap, Award, Quote } from "lucide-react";
 import { UserStats } from "@/types/task";
 import { getTodayQuote } from "@/data/quotes";
+import { motion } from "framer-motion";
 
 interface StatsCardProps {
   stats: UserStats;
@@ -13,85 +14,96 @@ export function StatsCard({ stats, unlockedAchievements = 0, totalAchievements =
   const quote = getTodayQuote();
   
   return (
-    <div className="gradient-card rounded-2xl border border-border p-6 shadow-card">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="gradient-card rounded-2xl border border-border/60 p-5 shadow-card"
+    >
       {/* Level & Points Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="w-14 h-14 rounded-xl gradient-gold flex items-center justify-center shadow-gold animate-pulse-gold">
-            <Trophy className="w-7 h-7 text-primary-foreground" />
-          </div>
+          <motion.div
+            whileHover={{ scale: 1.1, rotate: 5 }}
+            className="w-12 h-12 rounded-xl gradient-gold flex items-center justify-center shadow-gold"
+          >
+            <Trophy className="w-6 h-6 text-primary-foreground" />
+          </motion.div>
           <div>
-            <p className="text-sm text-muted-foreground">المستوى</p>
-            <p className="text-3xl font-bold text-gradient-gold">{stats.level}</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">المستوى</p>
+            <p className="text-2xl font-extrabold text-gradient-gold leading-tight">{stats.level}</p>
           </div>
         </div>
         <div className="text-left">
-          <p className="text-sm text-muted-foreground">النقاط</p>
-          <p className="text-2xl font-bold">{stats.totalPoints}</p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">النقاط</p>
+          <p className="text-2xl font-extrabold leading-tight">{stats.totalPoints}</p>
         </div>
       </div>
 
       {/* Level Progress */}
-      <div className="mb-6">
-        <div className="flex justify-between text-xs text-muted-foreground mb-2">
+      <div className="mb-5">
+        <div className="flex justify-between text-[10px] text-muted-foreground mb-1.5">
           <span>تقدم المستوى</span>
-          <span>{Math.round(levelProgress * 100)}%</span>
+          <span className="font-bold">{Math.round(levelProgress * 100)}%</span>
         </div>
-        <div className="h-3 bg-muted rounded-full overflow-hidden">
-          <div 
-            className="h-full gradient-gold rounded-full transition-all duration-500"
-            style={{ width: `${levelProgress * 100}%` }}
-          />
+        <div className="h-2 bg-muted/50 rounded-full overflow-hidden">
+          <motion.div 
+            initial={{ width: 0 }}
+            animate={{ width: `${levelProgress * 100}%` }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full gradient-gold rounded-full relative"
+          >
+            <div className="absolute inset-0 bg-gradient-to-l from-white/20 to-transparent rounded-full" />
+          </motion.div>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="bg-muted/50 rounded-xl p-3 text-center">
-          <div className="flex justify-center mb-1">
-            <Target className="w-5 h-5 text-success" />
-          </div>
-          <p className="text-xl font-bold">{stats.completedToday}</p>
-          <p className="text-[10px] text-muted-foreground">مهام اليوم</p>
-        </div>
-        <div className="bg-muted/50 rounded-xl p-3 text-center">
-          <div className="flex justify-center mb-1">
-            <Flame className="w-5 h-5 text-urgent" />
-          </div>
-          <p className="text-xl font-bold">{stats.streak}</p>
-          <p className="text-[10px] text-muted-foreground">أيام متتالية</p>
-        </div>
-        <div className="bg-muted/50 rounded-xl p-3 text-center">
-          <div className="flex justify-center mb-1">
-            <Award className="w-5 h-5 text-primary" />
-          </div>
-          <p className="text-xl font-bold">{unlockedAchievements}/{totalAchievements}</p>
-          <p className="text-[10px] text-muted-foreground">إنجازات</p>
-        </div>
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { icon: <Target className="w-4 h-4 text-[hsl(var(--success))]" />, value: stats.completedToday, label: "مهام اليوم" },
+          { icon: <Flame className="w-4 h-4 text-[hsl(var(--urgent))]" />, value: stats.streak, label: "أيام متتالية" },
+          { icon: <Award className="w-4 h-4 text-primary" />, value: `${unlockedAchievements}/${totalAchievements}`, label: "إنجازات" },
+        ].map((stat, i) => (
+          <motion.div
+            key={i}
+            whileHover={{ scale: 1.03 }}
+            className="bg-muted/30 rounded-xl p-3 text-center border border-border/30 transition-colors hover:border-border/60"
+          >
+            <div className="flex justify-center mb-1">{stat.icon}</div>
+            <p className="text-lg font-extrabold">{stat.value}</p>
+            <p className="text-[9px] text-muted-foreground">{stat.label}</p>
+          </motion.div>
+        ))}
       </div>
 
       {/* Motivation Message */}
-      <div className="mt-4 p-3 rounded-xl bg-primary/10 border border-primary/20">
-        <div className="flex items-center gap-2 text-sm">
-          <Zap className="w-4 h-4 text-primary shrink-0" />
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        className="mt-3 p-2.5 rounded-xl bg-primary/8 border border-primary/15"
+      >
+        <div className="flex items-center gap-2 text-xs">
+          <Zap className="w-3.5 h-3.5 text-primary shrink-0" />
           <span className="text-primary font-medium">
             {stats.completedToday >= 3 
               ? "أداء رائع! استمر 🔥" 
               : "أكمل 3 مهام لتحصل على مكافأة!"}
           </span>
         </div>
-      </div>
+      </motion.div>
 
       {/* Daily Quote */}
-      <div className="mt-3 p-3 rounded-xl bg-muted/30 border border-border/50">
+      <div className="mt-2.5 p-2.5 rounded-xl bg-muted/20 border border-border/30">
         <div className="flex gap-2">
-          <Quote className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+          <Quote className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs text-muted-foreground leading-relaxed">"{quote.text}"</p>
-            <p className="text-[10px] text-muted-foreground/70 mt-1">— {quote.author}</p>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">"{quote.text}"</p>
+            <p className="text-[9px] text-muted-foreground/60 mt-0.5">— {quote.author}</p>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
