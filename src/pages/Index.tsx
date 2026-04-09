@@ -363,20 +363,26 @@ export default function Index() {
           {isMobile && (
             <div className="col-span-full">
               <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="bg-card rounded-xl border border-border p-3 text-center">
-                  <p className="text-xl font-bold text-primary">{stats.level}</p>
-                  <p className="text-[10px] text-muted-foreground">المستوى</p>
-                </div>
-                <div className="bg-card rounded-xl border border-border p-3 text-center">
-                  <p className="text-xl font-bold">{stats.completedToday}</p>
-                  <p className="text-[10px] text-muted-foreground">مهام اليوم</p>
-                </div>
-                <div className="bg-card rounded-xl border border-border p-3 text-center">
-                  <div className="flex items-center justify-center gap-1">
-                    <Flame className="w-4 h-4 text-urgent" />
-                    <p className="text-xl font-bold">{stats.streak}</p>
+                <div className="gradient-card rounded-2xl border border-border/50 p-3 text-center backdrop-blur-sm">
+                  <div className="w-7 h-7 mx-auto mb-1 rounded-lg gradient-gold flex items-center justify-center">
+                    <Star className="w-3.5 h-3.5 text-primary-foreground" />
                   </div>
-                  <p className="text-[10px] text-muted-foreground">السلسلة</p>
+                  <p className="text-lg font-extrabold text-primary">{stats.level}</p>
+                  <p className="text-[9px] text-muted-foreground">المستوى</p>
+                </div>
+                <div className="gradient-card rounded-2xl border border-border/50 p-3 text-center backdrop-blur-sm">
+                  <div className="w-7 h-7 mx-auto mb-1 rounded-lg bg-[hsl(var(--success))]/15 flex items-center justify-center">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[hsl(var(--success))]" />
+                  </div>
+                  <p className="text-lg font-extrabold">{stats.completedToday}</p>
+                  <p className="text-[9px] text-muted-foreground">مهام اليوم</p>
+                </div>
+                <div className="gradient-card rounded-2xl border border-border/50 p-3 text-center backdrop-blur-sm">
+                  <div className="w-7 h-7 mx-auto mb-1 rounded-lg bg-[hsl(var(--urgent))]/15 flex items-center justify-center">
+                    <Flame className="w-3.5 h-3.5 text-[hsl(var(--urgent))]" />
+                  </div>
+                  <p className="text-lg font-extrabold">{stats.streak}</p>
+                  <p className="text-[9px] text-muted-foreground">السلسلة</p>
                 </div>
               </div>
 
