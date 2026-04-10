@@ -164,45 +164,57 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          chest_progress: number | null
           completed_today: number | null
           created_at: string
           display_name: string | null
           hearts: number | null
           id: string
           last_activity_date: string | null
+          league: string | null
           level: number | null
           max_hearts: number | null
+          mood_today: string | null
           streak: number | null
+          streak_freeze: boolean | null
           total_points: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
           avatar_url?: string | null
+          chest_progress?: number | null
           completed_today?: number | null
           created_at?: string
           display_name?: string | null
           hearts?: number | null
           id?: string
           last_activity_date?: string | null
+          league?: string | null
           level?: number | null
           max_hearts?: number | null
+          mood_today?: string | null
           streak?: number | null
+          streak_freeze?: boolean | null
           total_points?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
           avatar_url?: string | null
+          chest_progress?: number | null
           completed_today?: number | null
           created_at?: string
           display_name?: string | null
           hearts?: number | null
           id?: string
           last_activity_date?: string | null
+          league?: string | null
           level?: number | null
           max_hearts?: number | null
+          mood_today?: string | null
           streak?: number | null
+          streak_freeze?: boolean | null
           total_points?: number | null
           updated_at?: string
           user_id?: string
