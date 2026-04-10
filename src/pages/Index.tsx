@@ -25,7 +25,11 @@ import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { XPGainAnimation } from "@/components/XPGainAnimation";
 import { SmartNotificationBanner } from "@/components/SmartNotificationBanner";
 import { GuidedTour } from "@/components/GuidedTour";
-import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, Users, CheckCircle2 } from "lucide-react";
+import { DailyCheckIn } from "@/components/DailyCheckIn";
+import { StreakCalendar } from "@/components/StreakCalendar";
+import { NextTaskCard } from "@/components/NextTaskCard";
+import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, Users, CheckCircle2, Trophy, Target } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
 import { useKeyboardShortcuts, KeyboardShortcut } from "@/hooks/use-keyboard-shortcuts";
@@ -66,12 +70,22 @@ export default function Index() {
   const [doNotDisturb, setDoNotDisturb] = useState(false);
   const [xpGain, setXpGain] = useState<{ points: number; show: boolean }>({ points: 0, show: false });
   const [showTour, setShowTour] = useState(false);
+  const [checkInDone, setCheckInDone] = useState(false);
 
   // Show guided tour on first visit
   useEffect(() => {
     const tourCompleted = localStorage.getItem("zakki_tour_completed");
     if (!tourCompleted) {
       setShowTour(true);
+    }
+  }, []);
+
+  // Check if check-in already done today
+  useEffect(() => {
+    const today = new Date().toISOString().split("T")[0];
+    const lastCheckIn = localStorage.getItem("zakki_checkin_date");
+    if (lastCheckIn === today) {
+      setCheckInDone(true);
     }
   }, []);
 
@@ -148,6 +162,9 @@ export default function Index() {
     return tasks.filter(t => t.completed);
   }, [tasks]);
 
+  // Next task to do (highest priority)
+  const nextTask = sortedTasks[0] || null;
+
   const handleAddTask = async (taskData: {
     title: string;
     description?: string;
@@ -197,6 +214,15 @@ export default function Index() {
     }
   }, [user, refetchProfile]);
 
+  const handleCheckInComplete = useCallback((mood: string) => {
+    setCheckInDone(true);
+    if (mood === "energized") {
+      toast.success("🔥 يلا ننجز!", { duration: 2000 });
+    } else if (mood === "tired") {
+      toast("😊 خذها بهدوء اليوم", { duration: 2000 });
+    }
+  }, []);
+
   const tasksByPriority = {
     urgent: sortedTasks.filter(t => t.priority === "urgent"),
     important: sortedTasks.filter(t => t.priority === "important"),
@@ -226,6 +252,15 @@ export default function Index() {
   return (
     <div className="min-h-screen pb-24 md:pb-8">
       <SEOHead title="المهام" description="أدر مهامك اليومية واكسب نقاط ومستويات مع ذكّرني" path="/" />
+      
+      {/* Daily Check-in Overlay */}
+      {!checkInDone && (
+        <DailyCheckIn
+          userName={profile?.displayName}
+          onComplete={handleCheckInComplete}
+        />
+      )}
+
       <GuidedTour isOpen={showTour} onComplete={handleTourComplete} />
       <Header 
         doNotDisturb={doNotDisturb} 
@@ -262,6 +297,24 @@ export default function Index() {
           hearts={hearts}
         />
 
+        {/* Streak Calendar (Mobile) */}
+        {isMobile && stats.streak > 0 && (
+          <div className="mb-4">
+            <StreakCalendar streak={stats.streak} />
+          </div>
+        )}
+
+        {/* Next Task Card */}
+        {nextTask && (
+          <div className="mb-4">
+            <NextTaskCard
+              task={nextTask}
+              onComplete={handleCompleteTask}
+              onFocus={setFocusTask}
+            />
+          </div>
+        )}
+
         {/* Daily Progress Bar */}
         <DailyProgressBar
           completed={stats.completedToday}
@@ -287,10 +340,13 @@ export default function Index() {
         </div>
 
         <div className="grid lg:grid-cols-3 gap-4 md:gap-6">
-          {/* Stats Sidebar - Hidden on mobile, shown in bottom sheet or separate page */}
+          {/* Stats Sidebar - Hidden on mobile */}
           <div className="hidden lg:block lg:col-span-1 space-y-4">
             <StatsCard stats={stats} unlockedAchievements={unlockedCount} totalAchievements={totalCount} />
             
+            {/* Streak Calendar (Desktop) */}
+            <StreakCalendar streak={stats.streak} />
+
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
             {duoChallenge && (
@@ -362,28 +418,47 @@ export default function Index() {
           {/* Mobile Stats Row */}
           {isMobile && (
             <div className="col-span-full">
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="gradient-card rounded-2xl border border-border/50 p-3 text-center backdrop-blur-sm">
+              <div className="grid grid-cols-4 gap-2 mb-4">
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+                  className="gradient-card rounded-2xl border border-border/50 p-2.5 text-center backdrop-blur-sm"
+                >
                   <div className="w-7 h-7 mx-auto mb-1 rounded-lg gradient-gold flex items-center justify-center">
                     <Star className="w-3.5 h-3.5 text-primary-foreground" />
                   </div>
                   <p className="text-lg font-extrabold text-primary">{stats.level}</p>
                   <p className="text-[9px] text-muted-foreground">المستوى</p>
-                </div>
-                <div className="gradient-card rounded-2xl border border-border/50 p-3 text-center backdrop-blur-sm">
+                </motion.div>
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+                  className="gradient-card rounded-2xl border border-border/50 p-2.5 text-center backdrop-blur-sm"
+                >
                   <div className="w-7 h-7 mx-auto mb-1 rounded-lg bg-[hsl(var(--success))]/15 flex items-center justify-center">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[hsl(var(--success))]" />
                   </div>
                   <p className="text-lg font-extrabold">{stats.completedToday}</p>
-                  <p className="text-[9px] text-muted-foreground">مهام اليوم</p>
-                </div>
-                <div className="gradient-card rounded-2xl border border-border/50 p-3 text-center backdrop-blur-sm">
-                  <div className="w-7 h-7 mx-auto mb-1 rounded-lg bg-[hsl(var(--urgent))]/15 flex items-center justify-center">
-                    <Flame className="w-3.5 h-3.5 text-[hsl(var(--urgent))]" />
+                  <p className="text-[9px] text-muted-foreground">اليوم</p>
+                </motion.div>
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+                  className="gradient-card rounded-2xl border border-border/50 p-2.5 text-center backdrop-blur-sm"
+                >
+                  <div className="w-7 h-7 mx-auto mb-1 rounded-lg bg-primary/15 flex items-center justify-center">
+                    <Trophy className="w-3.5 h-3.5 text-primary" />
                   </div>
-                  <p className="text-lg font-extrabold">{stats.streak}</p>
-                  <p className="text-[9px] text-muted-foreground">السلسلة</p>
-                </div>
+                  <p className="text-lg font-extrabold text-primary">{stats.totalPoints}</p>
+                  <p className="text-[9px] text-muted-foreground">نقاط</p>
+                </motion.div>
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                  className="gradient-card rounded-2xl border border-border/50 p-2.5 text-center backdrop-blur-sm"
+                >
+                  <div className="w-7 h-7 mx-auto mb-1 rounded-lg bg-[hsl(var(--urgent))]/15 flex items-center justify-center">
+                    <Target className="w-3.5 h-3.5 text-[hsl(var(--urgent))]" />
+                  </div>
+                  <p className="text-lg font-extrabold">{sortedTasks.length}</p>
+                  <p className="text-[9px] text-muted-foreground">متبقية</p>
+                </motion.div>
               </div>
 
               {/* Mobile Daily Challenge (compact) */}
