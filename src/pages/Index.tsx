@@ -264,12 +264,14 @@ export default function Index() {
   // Mascot state — context-aware mood + message
   const overdueTasks = useMemo(() => {
     const now = new Date();
-    const todayStr = now.toISOString().slice(0, 10);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const nowMin = now.getHours() * 60 + now.getMinutes();
     return sortedTasks.filter(t => {
       if (!t.dueDate) return false;
-      if (t.dueDate < todayStr) return true;
-      if (t.dueDate === todayStr && t.dueTime) {
+      const d = new Date(t.dueDate);
+      const dStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if (dStart.getTime() < today.getTime()) return true;
+      if (dStart.getTime() === today.getTime() && t.dueTime) {
         const tm = timeToMinutes(t.dueTime);
         return tm !== null && tm < nowMin;
       }
