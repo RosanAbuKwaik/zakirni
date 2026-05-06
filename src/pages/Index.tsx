@@ -113,6 +113,9 @@ export default function Index() {
 
   const hearts = profile?.hearts ?? 5;
   const maxHearts = profile?.maxHearts ?? 5;
+  const chestProgress = profile?.chestProgress ?? 0;
+  const streakFreeze = profile?.streakFreeze ?? false;
+  const league = profile?.league ?? "bronze";
 
   // Achievements & Daily Challenge
   const { achievements, unlockedCount, totalCount, newlyUnlocked, dismissNewAchievement } = useAchievements(tasks, stats);
