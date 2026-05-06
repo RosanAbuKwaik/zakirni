@@ -1,1 +1,4 @@
-project_id = "aswnjsoofyiusogwstxl"
+project_id = "srmmpaylozcysicknwvs"
+
+[functions.parse-task-input]
+verify_jwt = false

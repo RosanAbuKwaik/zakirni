@@ -222,8 +222,6 @@ export default function Index() {
 
   const handleCheckInComplete = useCallback((mood: string) => {
     setCheckInDone(true);
-    localStorage.setItem("zakki_mood_today", mood);
-    localStorage.setItem("zakki_checkin_date", new Date().toISOString().split("T")[0]);
     if (mood === "energized") {
       toast.success("🔥 يلا ننجز!", { duration: 2000 });
     } else if (mood === "tired") {
@@ -237,20 +235,13 @@ export default function Index() {
     later: sortedTasks.filter(t => t.priority === "later"),
   };
 
-  // Mascot state — context-aware mood + messages
-  const mascotName = (typeof window !== "undefined" && localStorage.getItem("zakki_mascot_name")) || "ذكّي";
-  const moodToday = (typeof window !== "undefined" && localStorage.getItem("zakki_mood_today")) || null;
+  // Mascot state
   const mascotState = getMascotState({
     streak: stats.streak,
     completedToday: stats.completedToday,
     hearts,
-    maxHearts,
     pendingTasks: sortedTasks.length,
     urgentTasks: tasksByPriority.urgent.length,
-    totalPoints: stats.totalPoints,
-    level: stats.level,
-    moodToday,
-    mascotName,
   });
 
   if (tasksLoading || profileLoading) {
@@ -299,9 +290,7 @@ export default function Index() {
           <div className="flex items-start gap-3">
             <Mascot 
               mood={mascotState.mood} 
-              message={mascotState.message}
-              alternates={mascotState.alternates}
-              name={mascotName}
+              message={mascotState.message} 
               size={isMobile ? "sm" : "md"}
             />
           </div>
