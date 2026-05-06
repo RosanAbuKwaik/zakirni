@@ -31,7 +31,8 @@ import { NextTaskCard } from "@/components/NextTaskCard";
 import { RewardChest } from "@/components/RewardChest";
 import { StreakFreezeCard } from "@/components/StreakFreezeCard";
 import { WeeklyLeague } from "@/components/WeeklyLeague";
-import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, Users, CheckCircle2, Trophy, Target } from "lucide-react";
+import { SmartSplitModal } from "@/components/SmartSplitModal";
+import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, Users, CheckCircle2, Trophy, Target, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useTaskReminders } from "@/hooks/use-task-reminders";
@@ -56,6 +57,28 @@ const priorityOrder: Record<TaskPriority, number> = {
   later: 2,
 };
 
+// Convert "HH:MM" to minutes since midnight
+const timeToMinutes = (t?: string): number | null => {
+  if (!t) return null;
+  const [h, m] = t.split(":").map(Number);
+  if (Number.isNaN(h)) return null;
+  return h * 60 + (m || 0);
+};
+
+// Smart task score: lower = should appear first
+// Combines priority + time-to-deadline proximity
+const smartScore = (task: Task, nowMinutes: number): number => {
+  const pScore = priorityOrder[task.priority] * 1000;
+  const t = timeToMinutes(task.dueTime);
+  if (t === null) return pScore + 500;
+  const diff = t - nowMinutes;
+  // Overdue: very high urgency boost
+  if (diff < 0) return pScore - 2000 + Math.max(diff, -240);
+  // Within 2 hours: strong boost
+  if (diff <= 120) return pScore - (120 - diff);
+  return pScore + diff;
+};
+
 export default function Index() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -66,6 +89,7 @@ export default function Index() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isBulkAddOpen, setIsBulkAddOpen] = useState(false);
+  const [isSmartSplitOpen, setIsSmartSplitOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -157,11 +181,13 @@ export default function Index() {
 
   useKeyboardShortcuts(shortcuts, !anyDialogOpen || shortcuts.some(s => s.key === "Escape"));
 
-  // Sort tasks by priority
+  // Smart sort: priority + due-time proximity
   const sortedTasks = useMemo(() => {
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
     return [...tasks]
       .filter(t => !t.completed)
-      .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+      .sort((a, b) => smartScore(a, nowMinutes) - smartScore(b, nowMinutes));
   }, [tasks]);
 
   const completedTasks = useMemo(() => {
@@ -346,8 +372,17 @@ export default function Index() {
         {/* Quick Add Bar */}
         <div className="mb-4 md:mb-6">
           <QuickAddBar onAdd={handleAddTask} />
-          {!isMobile && (
-            <div className="flex justify-center mt-2">
+          <div className="flex justify-center gap-2 mt-2 flex-wrap">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsSmartSplitOpen(true)}
+              className="text-primary hover:text-primary/80 font-semibold"
+            >
+              <Sparkles className="w-4 h-4 ml-1" />
+              تقسيم ذكي
+            </Button>
+            {!isMobile && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -357,8 +392,8 @@ export default function Index() {
                 <ListPlus className="w-4 h-4 ml-1" />
                 إضافة مهام متعددة
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-4 md:gap-6">
@@ -714,6 +749,12 @@ export default function Index() {
         isOpen={isBulkAddOpen}
         onClose={() => setIsBulkAddOpen(false)}
         onAddMultiple={addMultipleTasks}
+      />
+
+      <SmartSplitModal
+        open={isSmartSplitOpen}
+        onClose={() => setIsSmartSplitOpen(false)}
+        onAdd={addMultipleTasks}
       />
       
       <DailySummaryModal
