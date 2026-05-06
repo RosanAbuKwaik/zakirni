@@ -1,14 +1,18 @@
 import { motion, AnimatePresence, type Transition } from "framer-motion";
-import { useMemo } from "react";
-
-type MascotMood = "happy" | "excited" | "sad" | "sleeping" | "cheering" | "thinking" | "love";
+import { useMemo, useState, useEffect } from "react";
+import { MascotMood, MascotContext, getMascotState as getStateFromBank, getIdleNudge } from "@/data/mascot-messages";
 
 interface MascotProps {
   mood?: MascotMood;
   message?: string;
+  alternates?: string[];
   size?: "sm" | "md" | "lg";
   className?: string;
   showMessage?: boolean;
+  /** Auto-rotate through alternates every N ms while idle */
+  rotateMs?: number;
+  /** Optional name displayed (e.g. "ذكّي") */
+  name?: string;
 }
 
 const moodEmojis: Record<MascotMood, string> = {
@@ -19,6 +23,9 @@ const moodEmojis: Record<MascotMood, string> = {
   cheering: "🥳",
   thinking: "🤔",
   love: "😍",
+  proud: "🥹",
+  worried: "😟",
+  winking: "😉",
 };
 
 const moodColors: Record<MascotMood, string> = {
@@ -29,6 +36,9 @@ const moodColors: Record<MascotMood, string> = {
   cheering: "from-primary/30 to-[hsl(var(--success))]/10",
   thinking: "from-accent/20 to-accent/5",
   love: "from-[hsl(var(--urgent))]/15 to-primary/10",
+  proud: "from-[hsl(var(--success))]/25 to-primary/10",
+  worried: "from-[hsl(var(--urgent))]/15 to-accent/5",
+  winking: "from-primary/15 to-accent/10",
 };
 
 const sizeMap = {
@@ -37,14 +47,40 @@ const sizeMap = {
   lg: { container: "w-24 h-24", emoji: "text-5xl", msgText: "text-base" },
 };
 
-export function Mascot({ mood = "happy", message, size = "md", className = "", showMessage = true }: MascotProps) {
+export function Mascot({
+  mood = "happy",
+  message,
+  alternates = [],
+  size = "md",
+  className = "",
+  showMessage = true,
+  rotateMs = 12000,
+  name,
+}: MascotProps) {
   const sizeStyles = sizeMap[size];
+  const pool = useMemo(() => [message, ...alternates].filter(Boolean) as string[], [message, alternates]);
+  const [idx, setIdx] = useState(0);
+
+  // Reset when message changes
+  useEffect(() => {
+    setIdx(0);
+  }, [message]);
+
+  // Auto-rotate
+  useEffect(() => {
+    if (pool.length <= 1 || rotateMs <= 0) return;
+    const t = setInterval(() => setIdx(i => (i + 1) % pool.length), rotateMs);
+    return () => clearInterval(t);
+  }, [pool.length, rotateMs]);
+
+  const current = pool[idx] || message;
 
   const bounceAnimation = useMemo(() => {
     const ease = "easeInOut" as const;
     switch (mood) {
       case "excited":
       case "cheering":
+      case "proud":
         return {
           y: [0, -8, 0, -4, 0],
           rotate: [0, -5, 5, -3, 0],
@@ -52,12 +88,14 @@ export function Mascot({ mood = "happy", message, size = "md", className = "", s
         };
       case "happy":
       case "love":
+      case "winking":
         return {
           y: [0, -4, 0],
           scale: [1, 1.05, 1],
           transition: { duration: 2, repeat: Infinity, ease } satisfies Transition,
         };
       case "sad":
+      case "worried":
         return {
           y: [0, 2, 0],
           rotate: [0, -2, 2, 0],
@@ -81,14 +119,21 @@ export function Mascot({ mood = "happy", message, size = "md", className = "", s
     }
   }, [mood]);
 
+  const handleTap = () => {
+    if (pool.length > 1) setIdx(i => (i + 1) % pool.length);
+  };
+
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      <motion.div
+      <motion.button
+        type="button"
+        onClick={handleTap}
+        whileTap={{ scale: 0.9 }}
         animate={bounceAnimation}
-        className={`${sizeStyles.container} rounded-2xl bg-gradient-to-br ${moodColors[mood]} flex items-center justify-center border border-border/50 shadow-lg relative overflow-hidden`}
+        aria-label={name ? `${name} — اضغط للرسالة التالية` : "اضغط للرسالة التالية"}
+        className={`${sizeStyles.container} rounded-2xl bg-gradient-to-br ${moodColors[mood]} flex items-center justify-center border border-border/50 shadow-lg relative overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
       >
-        {/* Sparkle effect for excited/cheering */}
-        {(mood === "excited" || mood === "cheering") && (
+        {(mood === "excited" || mood === "cheering" || mood === "proud") && (
           <>
             <motion.div
               animate={{ opacity: [0, 1, 0], scale: [0.5, 1, 0.5] }}
@@ -102,8 +147,7 @@ export function Mascot({ mood = "happy", message, size = "md", className = "", s
             />
           </>
         )}
-        
-        {/* Zzz for sleeping */}
+
         {mood === "sleeping" && (
           <motion.span
             animate={{ opacity: [0, 1, 0], y: [0, -10], x: [0, 5] }}
@@ -114,21 +158,33 @@ export function Mascot({ mood = "happy", message, size = "md", className = "", s
           </motion.span>
         )}
 
+        {(mood === "sad" || mood === "worried") && (
+          <motion.span
+            animate={{ opacity: [0, 1, 0], y: [0, 6] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="absolute -bottom-0.5 right-2 text-[10px]"
+          >
+            💧
+          </motion.span>
+        )}
+
         <span className={sizeStyles.emoji}>{moodEmojis[mood]}</span>
-      </motion.div>
+      </motion.button>
 
       <AnimatePresence mode="wait">
-        {showMessage && message && (
+        {showMessage && current && (
           <motion.div
-            key={message}
+            key={current}
             initial={{ opacity: 0, x: -10, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 10, scale: 0.9 }}
             transition={{ duration: 0.3 }}
-            className={`relative bg-card border border-border rounded-2xl rounded-tr-sm px-4 py-2 shadow-card max-w-[220px] ${sizeStyles.msgText}`}
+            className={`relative bg-card border border-border rounded-2xl rounded-tr-sm px-4 py-2 shadow-card max-w-[240px] ${sizeStyles.msgText}`}
           >
-            <p className="text-foreground font-medium leading-relaxed">{message}</p>
-            {/* Speech bubble arrow */}
+            {name && (
+              <p className="text-[10px] text-muted-foreground font-bold mb-0.5">{name}</p>
+            )}
+            <p className="text-foreground font-medium leading-relaxed">{current}</p>
             <div className="absolute top-3 -right-1.5 w-3 h-3 bg-card border-t border-r border-border rotate-45" />
           </motion.div>
         )}
@@ -144,53 +200,26 @@ export function getMascotState(stats: {
   hearts: number;
   pendingTasks: number;
   urgentTasks: number;
-}): { mood: MascotMood; message: string } {
-  const hour = new Date().getHours();
-
-  // No hearts left
-  if (stats.hearts <= 0) {
-    return { mood: "sad", message: "قلوبك خلصت! أكمل مهام لتسترجعها 💔" };
-  }
-
-  // Low hearts warning
-  if (stats.hearts <= 1) {
-    return { mood: "thinking", message: "باقي قلب واحد! خلّي بالك 😰" };
-  }
-
-  // High streak celebration
-  if (stats.streak >= 7) {
-    return { mood: "cheering", message: `${stats.streak} أيام متتالية! أنت بطل! 🏆` };
-  }
-
-  // Completed many tasks today
-  if (stats.completedToday >= 5) {
-    return { mood: "excited", message: "ما شاء الله! إنتاجية عالية اليوم! 🔥" };
-  }
-
-  if (stats.completedToday >= 3) {
-    return { mood: "love", message: "أداء رائع! كمّل على هالمستوى! 💪" };
-  }
-
-  // Has urgent tasks
-  if (stats.urgentTasks > 0) {
-    return { mood: "thinking", message: `عندك ${stats.urgentTasks} مهام عاجلة! يلا ننجزها 🎯` };
-  }
-
-  // Late night
-  if (hour >= 23 || hour < 5) {
-    return { mood: "sleeping", message: "وقت النوم! ارتاح وكمّل بكرة 🌙" };
-  }
-
-  // Morning motivation
-  if (hour < 12) {
-    return { mood: "happy", message: "صباح النشاط! يوم جديد وفرص جديدة ☀️" };
-  }
-
-  // No tasks
-  if (stats.pendingTasks === 0) {
-    return { mood: "cheering", message: "ما عندك مهام! استمتع بوقتك 🎉" };
-  }
-
-  // Default
-  return { mood: "happy", message: `عندك ${stats.pendingTasks} مهام. يلا نبدأ! 💪` };
+  maxHearts?: number;
+  totalPoints?: number;
+  level?: number;
+  moodToday?: string | null;
+  mascotName?: string;
+}) {
+  const ctx: MascotContext = {
+    streak: stats.streak,
+    completedToday: stats.completedToday,
+    hearts: stats.hearts,
+    maxHearts: stats.maxHearts ?? 5,
+    pendingTasks: stats.pendingTasks,
+    urgentTasks: stats.urgentTasks,
+    totalPoints: stats.totalPoints ?? 0,
+    level: stats.level ?? 1,
+    moodToday: stats.moodToday,
+    mascotName: stats.mascotName,
+  };
+  return getStateFromBank(ctx);
 }
+
+export { getIdleNudge };
+export type { MascotMood };
