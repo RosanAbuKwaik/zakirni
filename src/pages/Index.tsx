@@ -28,6 +28,9 @@ import { GuidedTour } from "@/components/GuidedTour";
 import { DailyCheckIn } from "@/components/DailyCheckIn";
 import { StreakCalendar } from "@/components/StreakCalendar";
 import { NextTaskCard } from "@/components/NextTaskCard";
+import { RewardChest } from "@/components/RewardChest";
+import { StreakFreezeCard } from "@/components/StreakFreezeCard";
+import { WeeklyLeague } from "@/components/WeeklyLeague";
 import { Flame, Star, Clock, BarChart3, Loader2, ListPlus, Users, CheckCircle2, Trophy, Target } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -110,6 +113,9 @@ export default function Index() {
 
   const hearts = profile?.hearts ?? 5;
   const maxHearts = profile?.maxHearts ?? 5;
+  const chestProgress = profile?.chestProgress ?? 0;
+  const streakFreeze = profile?.streakFreeze ?? false;
+  const league = profile?.league ?? "bronze";
 
   // Achievements & Daily Challenge
   const { achievements, unlockedCount, totalCount, newlyUnlocked, dismissNewAchievement } = useAchievements(tasks, stats);
@@ -304,6 +310,22 @@ export default function Index() {
           </div>
         )}
 
+        {/* Mobile: League + Chest row */}
+        {isMobile && (
+          <div className="grid grid-cols-1 gap-3 mb-4">
+            <WeeklyLeague league={league} weeklyPoints={stats.totalPoints} />
+            <RewardChest
+              progress={chestProgress}
+              totalPoints={stats.totalPoints}
+              hearts={hearts}
+              maxHearts={maxHearts}
+              streakFreeze={streakFreeze}
+              onClaimed={refetchProfile}
+            />
+            <StreakFreezeCard active={streakFreeze} totalPoints={stats.totalPoints} onChange={refetchProfile} />
+          </div>
+        )}
+
         {/* Next Task Card */}
         {nextTask && (
           <div className="mb-4">
@@ -346,6 +368,22 @@ export default function Index() {
             
             {/* Streak Calendar (Desktop) */}
             <StreakCalendar streak={stats.streak} />
+
+            {/* Reward Chest */}
+            <RewardChest
+              progress={chestProgress}
+              totalPoints={stats.totalPoints}
+              hearts={hearts}
+              maxHearts={maxHearts}
+              streakFreeze={streakFreeze}
+              onClaimed={refetchProfile}
+            />
+
+            {/* Weekly League */}
+            <WeeklyLeague league={league} weeklyPoints={stats.totalPoints} />
+
+            {/* Streak Freeze */}
+            <StreakFreezeCard active={streakFreeze} totalPoints={stats.totalPoints} onChange={refetchProfile} />
 
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />

@@ -294,6 +294,7 @@ export function useTasks() {
 
       const newTotalPoints = profile.total_points + pointsEarned;
       const newLevel = Math.floor(newTotalPoints / 100) + 1;
+      const newChestProgress = ((profile as any).chest_progress ?? 0) + 1;
 
       await supabase
         .from("profiles")
@@ -303,6 +304,7 @@ export function useTasks() {
           streak: newStreak,
           level: newLevel,
           last_activity_date: today,
+          chest_progress: newChestProgress,
         })
         .eq("user_id", user.id);
     } catch (error) {
