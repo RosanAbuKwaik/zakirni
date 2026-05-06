@@ -100,7 +100,7 @@ export function RewardChest({ progress, totalPoints, hearts, maxHearts, streakFr
         <Button
           onClick={handleOpen}
           disabled={!ready || opening}
-          variant="hero"
+          variant="default"
           size="sm"
           className="mt-3 w-full"
         >
@@ -132,7 +132,7 @@ export function RewardChest({ progress, totalPoints, hearts, maxHearts, streakFr
               </motion.div>
               <h2 className="text-2xl font-extrabold text-gradient-gold mb-2">مبروك!</h2>
               <p className="text-lg font-bold mb-4">{result.label}</p>
-              <Button onClick={() => { setResult(null); setOpening(false); }} variant="hero" className="w-full">
+              <Button onClick={() => { setResult(null); setOpening(false); }} variant="default" className="w-full">
                 رائع!
               </Button>
             </motion.div>
