@@ -222,6 +222,8 @@ export default function Index() {
 
   const handleCheckInComplete = useCallback((mood: string) => {
     setCheckInDone(true);
+    localStorage.setItem("zakki_mood_today", mood);
+    localStorage.setItem("zakki_checkin_date", new Date().toISOString().split("T")[0]);
     if (mood === "energized") {
       toast.success("🔥 يلا ننجز!", { duration: 2000 });
     } else if (mood === "tired") {
