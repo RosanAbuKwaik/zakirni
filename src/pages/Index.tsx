@@ -353,6 +353,22 @@ export default function Index() {
             {/* Streak Calendar (Desktop) */}
             <StreakCalendar streak={stats.streak} />
 
+            {/* Reward Chest */}
+            <RewardChest
+              progress={chestProgress}
+              totalPoints={stats.totalPoints}
+              hearts={hearts}
+              maxHearts={maxHearts}
+              streakFreeze={streakFreeze}
+              onClaimed={refetchProfile}
+            />
+
+            {/* Weekly League */}
+            <WeeklyLeague league={league} weeklyPoints={stats.totalPoints} />
+
+            {/* Streak Freeze */}
+            <StreakFreezeCard active={streakFreeze} totalPoints={stats.totalPoints} onChange={refetchProfile} />
+
             {/* Daily Challenge */}
             <DailyChallenge challenge={challenge} timeLeft={timeLeft} />
             {duoChallenge && (
