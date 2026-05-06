@@ -181,11 +181,13 @@ export default function Index() {
 
   useKeyboardShortcuts(shortcuts, !anyDialogOpen || shortcuts.some(s => s.key === "Escape"));
 
-  // Sort tasks by priority
+  // Smart sort: priority + due-time proximity
   const sortedTasks = useMemo(() => {
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
     return [...tasks]
       .filter(t => !t.completed)
-      .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+      .sort((a, b) => smartScore(a, nowMinutes) - smartScore(b, nowMinutes));
   }, [tasks]);
 
   const completedTasks = useMemo(() => {
@@ -370,8 +372,17 @@ export default function Index() {
         {/* Quick Add Bar */}
         <div className="mb-4 md:mb-6">
           <QuickAddBar onAdd={handleAddTask} />
-          {!isMobile && (
-            <div className="flex justify-center mt-2">
+          <div className="flex justify-center gap-2 mt-2 flex-wrap">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsSmartSplitOpen(true)}
+              className="text-primary hover:text-primary/80 font-semibold"
+            >
+              <Sparkles className="w-4 h-4 ml-1" />
+              تقسيم ذكي
+            </Button>
+            {!isMobile && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -381,8 +392,8 @@ export default function Index() {
                 <ListPlus className="w-4 h-4 ml-1" />
                 إضافة مهام متعددة
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-4 md:gap-6">
@@ -738,6 +749,12 @@ export default function Index() {
         isOpen={isBulkAddOpen}
         onClose={() => setIsBulkAddOpen(false)}
         onAddMultiple={addMultipleTasks}
+      />
+
+      <SmartSplitModal
+        open={isSmartSplitOpen}
+        onClose={() => setIsSmartSplitOpen(false)}
+        onAdd={addMultipleTasks}
       />
       
       <DailySummaryModal
