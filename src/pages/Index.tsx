@@ -261,13 +261,35 @@ export default function Index() {
     later: sortedTasks.filter(t => t.priority === "later"),
   };
 
-  // Mascot state
+  // Mascot state — context-aware mood + message
+  const overdueTasks = useMemo(() => {
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    return sortedTasks.filter(t => {
+      if (!t.dueDate) return false;
+      if (t.dueDate < todayStr) return true;
+      if (t.dueDate === todayStr && t.dueTime) {
+        const tm = timeToMinutes(t.dueTime);
+        return tm !== null && tm < nowMin;
+      }
+      return false;
+    }).length;
+  }, [sortedTasks]);
+
+  const totalToday = sortedTasks.length + stats.completedToday;
+  const completionRate = totalToday > 0 ? stats.completedToday / totalToday : 0;
+
   const mascotState = getMascotState({
     streak: stats.streak,
     completedToday: stats.completedToday,
     hearts,
     pendingTasks: sortedTasks.length,
     urgentTasks: tasksByPriority.urgent.length,
+    overdueTasks,
+    level: stats.level,
+    totalPoints: stats.totalPoints,
+    completionRate,
   });
 
   if (tasksLoading || profileLoading) {
