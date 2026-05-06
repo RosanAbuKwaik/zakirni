@@ -310,6 +310,22 @@ export default function Index() {
           </div>
         )}
 
+        {/* Mobile: League + Chest row */}
+        {isMobile && (
+          <div className="grid grid-cols-1 gap-3 mb-4">
+            <WeeklyLeague league={league} weeklyPoints={stats.totalPoints} />
+            <RewardChest
+              progress={chestProgress}
+              totalPoints={stats.totalPoints}
+              hearts={hearts}
+              maxHearts={maxHearts}
+              streakFreeze={streakFreeze}
+              onClaimed={refetchProfile}
+            />
+            <StreakFreezeCard active={streakFreeze} totalPoints={stats.totalPoints} onChange={refetchProfile} />
+          </div>
+        )}
+
         {/* Next Task Card */}
         {nextTask && (
           <div className="mb-4">
