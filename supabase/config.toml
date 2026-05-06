@@ -1,7 +1,1 @@
-project_id = "srmmpaylozcysicknwvs"
-
-[functions.parse-task-input]
-verify_jwt = false
-
-[functions.split-task]
-verify_jwt = false
+project_id = "nsvpysihkamgoencjwua"
