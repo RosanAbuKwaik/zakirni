@@ -279,6 +279,24 @@ export type Database = {
         Returns: boolean
       }
       get_partner_id: { Args: { _user_id: string }; Returns: string }
+      join_partnership_by_code: {
+        Args: { _code: string }
+        Returns: {
+          created_at: string
+          id: string
+          invite_code: string
+          status: string
+          updated_at: string
+          user_1: string
+          user_2: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "duo_partnerships"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never
