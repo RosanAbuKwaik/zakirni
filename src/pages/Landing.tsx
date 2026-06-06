@@ -253,31 +253,18 @@ const Landing = () => {
             </div>
           </div>
 
-          {/* Stats ticker */}
+          {/* Honest invitation */}
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            variants={stagger}
-            className="grid grid-cols-3 gap-3 sm:gap-6 max-w-xl mx-auto mt-8 sm:mt-12 pb-4"
+            variants={fadeUp}
+            className="text-center mt-8 sm:mt-12 pb-4"
           >
-            {[
-              { value: "+١٠٠٠", label: "مستخدم نشط", icon: <Users className="w-4 h-4 text-primary" /> },
-              { value: "+٥٠k", label: "مهمة منجزة", icon: <CheckCircle2 className="w-4 h-4 text-[hsl(var(--success))]" /> },
-              { value: "٩٨٪", label: "رضا المستخدمين", icon: <Star className="w-4 h-4 text-primary" /> },
-            ].map((stat, i) => (
-              <motion.div
-                key={i}
-                variants={scaleUp}
-                className="text-center bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl py-3 px-2 sm:py-4 sm:px-4"
-              >
-                <div className="flex items-center justify-center gap-1 mb-1">
-                  {stat.icon}
-                  <span className="text-xl sm:text-2xl md:text-3xl font-extrabold text-foreground">{stat.value}</span>
-                </div>
-                <span className="text-[10px] sm:text-xs text-muted-foreground">{stat.label}</span>
-              </motion.div>
-            ))}
+            <div className="inline-flex items-center gap-2 bg-card/50 backdrop-blur-sm border border-border/50 rounded-2xl py-3 px-5 sm:py-4 sm:px-6">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <span className="text-sm sm:text-base font-medium text-foreground">كن من أوائل من يجرب ذكّرني</span>
+            </div>
           </motion.div>
         </motion.div>
 
