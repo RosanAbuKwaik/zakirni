@@ -145,30 +145,26 @@ export function useDuo() {
     if (!user) return false;
 
     try {
-      const { data: invite, error: findError } = await supabase
-        .from("duo_partnerships")
-        .select("*")
-        .eq("invite_code", inviteCode.trim())
-        .eq("status", "pending")
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("join_partnership_by_code", {
+        _code: inviteCode.trim(),
+      });
 
-      if (findError) throw findError;
-      if (!invite) {
+      if (error) {
+        const msg = error.message || "";
+        if (msg.includes("Cannot join your own")) {
+          toast.error("لا يمكنك الانضمام لدعوتك الخاصة!");
+        } else if (msg.includes("Invalid or already used")) {
+          toast.error("رمز الدعوة غير صالح أو مستخدم بالفعل");
+        } else {
+          toast.error("خطأ في الانضمام للشراكة");
+        }
+        return false;
+      }
+
+      if (!data) {
         toast.error("رمز الدعوة غير صالح أو مستخدم بالفعل");
         return false;
       }
-
-      if ((invite as DuoPartnership).user_1 === user.id) {
-        toast.error("لا يمكنك الانضمام لدعوتك الخاصة!");
-        return false;
-      }
-
-      const { error: updateError } = await supabase
-        .from("duo_partnerships")
-        .update({ user_2: user.id, status: "active" })
-        .eq("id", invite.id);
-
-      if (updateError) throw updateError;
 
       toast.success("تم الانضمام بنجاح! 🎉");
       await fetchPartnership();
