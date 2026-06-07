@@ -508,6 +508,11 @@ const Landing = () => {
             </div>
             <span className="text-lg font-bold text-foreground">ذكّرني</span>
           </div>
+          <div className="flex items-center justify-center gap-4 mb-3">
+            <Link to="/privacy" className="text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors">
+              سياسة الخصوصية
+            </Link>
+          </div>
           <p className="text-xs sm:text-sm text-muted-foreground">
             © ٢٠٢٥ ذكّرني. جميع الحقوق محفوظة.
           </p>
