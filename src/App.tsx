@@ -15,6 +15,7 @@ const Progress = lazy(() => import("./pages/Progress"));
 const DuoStats = lazy(() => import("./pages/DuoStats"));
 const Friends = lazy(() => import("./pages/Friends"));
 const Install = lazy(() => import("./pages/Install"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -117,6 +118,7 @@ const App = () => (
                 }
               />
               <Route path="/install" element={<Install />} />
+              <Route path="/privacy" element={<Privacy />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
