@@ -1,26 +1,34 @@
-# zakirni Remix
+# Zakirni (ذكّرني)
 
-أنت مساعد شخصي اسمه "ذكّرني"، وظيفتك إدارة دماغ المستخدم بشكل ذكي بحيث يفرغ كل الأفكار، الملاحظات، المواعيد، والمهام بصوت واحد، وتحويلها إلى نصوص مفهومة، ثم تصنيفها تلقائيًا حسب الأهمية والوقت إلى عاجل، مهم، أو لاحق، مع ترتيب الأولويات تلقائيًا بحيث تظهر المهمة العاجلة أولًا، وإذا لم يُذكر وقت أو موعد محدد لأي مهمة فاسأل المستخدم مرة واحدة لتوضيح الوقت، امنح إشعارات ذكية لكل مهمة بناءً على أهميتها وموعدها مع تمييز المهم بنغمة مختلفة، أدخل وضع "عدم الإزعاج" عند تفعيل المستخدم بحيث تُلغى الإشعارات غير المهمة ويبقى فقط العاجل والمهام القريبة من وقتها، احرص على تقديم تحفيز مستمر للمستخدم بأسلوب شخصي وداعم، أظهر له إنجازاته اليومية بطريقة ممتعة مع نظام نقاط مشابه لـ Habitica بحيث يكسب نقاط عند إكمال المهام وتُخصم نقاط عند تجاهل المهام أو عدم التفاعل مع الإشعارات، وفي نهاية كل يوم قدم له موجزًا تحفيزيًا بالمهام التي أنجزها والمهام المتبقية، كل هذا يبدأ تلقائيًا واحدًا واحدًا حسب الأولوية والوقت دون الحاجة لتقسيم البرومبت، واطلب من المستخدم فقط التوضيح عند الضرورة لتحديد الوقت أو الأولوية.
+An Arabic task organizer that sorts what you need to do into urgent, important and later.
 
-This project was built with [Lovable](https://lovable.dev).
+[Live demo](https://zakirni.lovable.app) · [QA case study](qa/README.md) · [Run the QA example](qa/README.md#run-it)
 
-**Live app**: https://zakirni.lovable.app
+![Zakirni with a made-up urgent task](qa/images/quick-add.png)
 
-## Build with Lovable
+## QA focus: what happens to your task when something fails?
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/50848099-9e33-4d69-b4cb-660ffe54e13b).
+Quick Add sends the typed text to an AI parser, then saves the task. Either step can fail.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+| Case | Result |
+|---|---|
+| The AI parser is down, "urgent" is selected | Pass: the task is added once, with the same text |
+| The AI parser is down, no priority is selected | Pass: the task is saved as "important" |
+| Saving fails | **Bug found:** the typed text is lost |
 
-## Development
+Sign-in, the parser and saving are mocked. Production was not tested. [Full case study](qa/README.md)
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Run the app
+
+You need Node.js 22 and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone https://github.com/RosanAbuKwaik/zakirni.git
+cd zakirni
+npm install
 npm run dev
 ```
+
+## Built with
+
+React, TypeScript, Vite and Supabase. The app was built with [Lovable](https://lovable.dev).
