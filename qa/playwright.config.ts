@@ -16,7 +16,9 @@ export default defineConfig({
     serviceWorkers: "block",
   },
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    // Build once and serve the result: steadier than the dev server on a first run.
+    command: `npx vite build --outDir qa/.app --emptyOutDir && npx vite preview --outDir qa/.app --port ${PORT} --strictPort`,
+    timeout: 120_000,
     cwd: "..",
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,

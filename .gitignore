@@ -24,5 +24,6 @@ dist-ssr
 *.sw?
 
 # QA output
+qa/.app
 qa/report
 qa/test-results
