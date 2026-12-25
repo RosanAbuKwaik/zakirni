@@ -14,7 +14,7 @@ Quick Add sends the typed text to an AI parser, then saves the task. Either step
 |---|---|
 | The AI parser is down, "urgent" is selected | Pass: the task is added once, with the same text |
 | The AI parser is down, no priority is selected | Pass: the task is saved as "important" |
-| Saving fails | **Bug found:** the typed text is lost |
+| Saving fails | **Bug found and fixed:** the typed text was lost, now it stays |
 
 Sign-in, the parser and saving are mocked. Production was not tested. [Full case study](qa/README.md)
 

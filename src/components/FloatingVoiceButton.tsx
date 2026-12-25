@@ -12,7 +12,7 @@ interface FloatingVoiceButtonProps {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
-  }) => Promise<void>;
+  }) => Promise<unknown>;
 }
 
 export function FloatingVoiceButton({ onAdd }: FloatingVoiceButtonProps) {

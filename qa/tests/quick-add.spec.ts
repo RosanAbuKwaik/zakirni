@@ -33,9 +33,6 @@ test("QA-02: parser is down and no priority chosen, task is saved as important",
 });
 
 test("QA-03: saving fails, the typed text stays so the user can retry", async ({ page }) => {
-  // Known bug, see qa/README.md. Remove this line when it is fixed.
-  test.fail();
-
   const calls = await mockBackend(page, { saveFails: true });
   await page.goto("/");
 
