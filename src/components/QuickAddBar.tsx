@@ -14,7 +14,7 @@ interface QuickAddBarProps {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
 }
 
 export function QuickAddBar({ onAdd }: QuickAddBarProps) {
@@ -76,7 +76,9 @@ export function QuickAddBar({ onAdd }: QuickAddBarProps) {
   const submitTask = async (title: string, priority: TaskPriority, dueTime?: string) => {
     setIsSubmitting(true);
     try {
-      await onAdd({ title, priority, dueTime });
+      const saved = await onAdd({ title, priority, dueTime });
+      // Keep the text so the user can try again. onAdd already showed the error.
+      if (!saved) return;
       setInput("");
       setSelectedPriority("important");
     } catch (err) {

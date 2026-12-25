@@ -15,25 +15,29 @@ To open the report: `npx playwright show-report qa/report`
 
 ## Results
 
-Run locally on 23 December 2026, in Chrome on Windows.
+Run locally on 25 December 2026, in Chrome on Windows.
 
 | ID | Situation | Expected | Result |
 |---|---|---|---|
 | QA-01 | Parser returns 503, "urgent" selected | Task appears once under "المهام العاجلة" with the same text | Pass |
 | QA-02 | Parser returns 503, no priority selected | Task is saved as "important", the default | Pass |
-| QA-03 | Saving returns 500 | An error appears and the text stays in the field | **Fail** |
+| QA-03 | Saving returns 500 | An error appears and the text stays in the field | Failed on 23 December, passes after the fix |
 
-QA-03 is marked as a known failure in the test, so the run stays green. When the bug is fixed, the run turns red as a reminder to remove the mark.
-
-## Bug: the typed text is lost when saving fails
+## Bug, now fixed: the typed text was lost when saving failed
 
 1. Type a task in Quick Add.
 2. Make saving fail (the test returns 500).
 3. Press Enter.
 
 **Expected:** an error, and the text is still there to try again.
-**Actual:** the error appears, but the field is empty.
-**Cause:** `addTask` in `src/hooks/use-tasks.ts` catches the error and does not pass it on, so `QuickAddBar` clears the field as if saving worked.
+**Actual, before the fix:** the error appeared, but the field was empty.
+**Cause:** `addTask` in `src/hooks/use-tasks.ts` caught the error and did not pass it on, so `QuickAddBar` cleared the field as if saving had worked.
+**Fix:** `addTask` now says whether the task was saved, and Quick Add clears the field only when it was.
+
+## Found in the code, not tested yet
+
+- The "add task" window closes and clears its fields without waiting for the save.
+- The floating voice button shows a success message even when saving fails.
 
 ## What this does not cover
 

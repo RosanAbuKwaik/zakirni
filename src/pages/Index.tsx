@@ -205,7 +205,7 @@ export default function Index() {
     recurrence?: any;
     assignToPartner?: boolean;
   }) => {
-    await addTask(taskData);
+    return addTask(taskData);
   };
 
   const handleCompleteTask = async (id: string) => {

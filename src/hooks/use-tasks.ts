@@ -64,8 +64,8 @@ export function useTasks() {
     dueTime?: string;
     recurrence?: TaskRecurrence;
     assignToPartner?: boolean;
-  }) => {
-    if (!user) return;
+  }): Promise<boolean> => {
+    if (!user) return false;
 
     try {
       // If assigning to partner, get partner ID
@@ -106,9 +106,11 @@ export function useTasks() {
 
       setTasks((prev) => [newTask, ...prev]);
       toast.success("تمت إضافة المهمة بنجاح!");
+      return true;
     } catch (error) {
       console.error("Error adding task:", error);
       toast.error("خطأ في إضافة المهمة");
+      return false;
     }
   };
 
