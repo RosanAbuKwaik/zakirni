@@ -8,13 +8,15 @@ An Arabic task organizer that sorts what you need to do into urgent, important a
 
 ## QA focus: what happens to your task when something fails?
 
-Quick Add sends the typed text to an AI parser, then saves the task. Either step can fail.
+You can add a task by typing, by voice or in a window. The AI parser or the save can fail behind each one.
 
 | Case | Result |
 |---|---|
 | The AI parser is down, "urgent" is selected | Pass: the task is added once, with the same text |
 | The AI parser is down, no priority is selected | Pass: the task is saved as "important" |
 | Saving fails | **Bug found and fixed:** the typed text was lost, now it stays |
+| Saving fails in the "add task" window | **Bug found and fixed:** the window closed and the text was lost |
+| Saving fails after a voice task | **Bug found and fixed:** a success message appeared for a task that was not saved |
 
 Sign-in, the parser and saving are mocked. Production was not tested. [Full case study](qa/README.md)
 

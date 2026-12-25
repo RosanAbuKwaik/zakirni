@@ -15,7 +15,7 @@ interface AddTaskModalProps {
     dueTime?: string;
     recurrence?: TaskRecurrence;
     assignToPartner?: boolean;
-  }) => void;
+  }) => Promise<boolean>;
   hasPartner?: boolean;
   partnerName?: string | null;
 }
@@ -40,6 +40,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }
   const [dueTime, setDueTime] = useState("");
   const [recurrence, setRecurrence] = useState<TaskRecurrence>(null);
   const [assignToPartner, setAssignToPartner] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [activeField, setActiveField] = useState<"title" | "description">("title");
 
   const {
@@ -81,11 +82,12 @@ export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || isSaving) return;
     
-    onAdd({
+    setIsSaving(true);
+    const saved = await onAdd({
       title: title.trim(),
       description: description.trim() || undefined,
       priority,
@@ -93,6 +95,9 @@ export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }
       recurrence: recurrence || undefined,
       assignToPartner: hasPartner ? assignToPartner : undefined,
     });
+    setIsSaving(false);
+    // Stay open with the text so the user can try again. onAdd already showed the error.
+    if (!saved) return;
     
     setTitle("");
     setDescription("");
@@ -263,7 +268,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd, hasPartner, partnerName }
           {/* Submit */}
           <button
             type="submit"
-            disabled={!title.trim()}
+            disabled={!title.trim() || isSaving}
             className="w-full py-4 rounded-xl gradient-gold text-primary-foreground font-bold text-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed shadow-gold"
           >
             <Plus className="w-5 h-5" />

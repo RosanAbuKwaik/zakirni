@@ -12,7 +12,7 @@ interface FloatingVoiceButtonProps {
     description?: string;
     priority: TaskPriority;
     dueTime?: string;
-  }) => Promise<unknown>;
+  }) => Promise<boolean>;
 }
 
 export function FloatingVoiceButton({ onAdd }: FloatingVoiceButtonProps) {
@@ -49,16 +49,20 @@ export function FloatingVoiceButton({ onAdd }: FloatingVoiceButtonProps) {
         body: { input: text.trim() },
       });
 
+      let saved: boolean;
       if (parseError) {
         console.error("Parse error:", parseError);
-        await onAdd({ title: text.trim(), priority: "important" });
+        saved = await onAdd({ title: text.trim(), priority: "important" });
       } else {
-        await onAdd({
+        saved = await onAdd({
           title: data.title,
           priority: data.priority || "important",
           dueTime: data.dueTime,
         });
       }
+
+      // onAdd already showed the error.
+      if (!saved) return;
 
       toast.success("تمت إضافة المهمة!");
       resetTranscript();
